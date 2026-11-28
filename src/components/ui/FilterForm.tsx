@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 // ⚡ PERFORMANCE: Individual icon imports to reduce bundle size
 import Calendar from 'lucide-react/dist/esm/icons/calendar';
 import MapPin from 'lucide-react/dist/esm/icons/map-pin';
@@ -7,6 +7,7 @@ import X from 'lucide-react/dist/esm/icons/x';
 import Tent from 'lucide-react/dist/esm/icons/tent';
 import Building from 'lucide-react/dist/esm/icons/building';
 import Package from 'lucide-react/dist/esm/icons/package';
+import SlidersHorizontal from 'lucide-react/dist/esm/icons/sliders-horizontal';
 
 interface FilterFormProps {
   tripType: 'omra' | 'hajj';
@@ -32,6 +33,11 @@ interface FilterFormProps {
   availableZones?: string[];
   availableCamps?: string[];
   availablePackages?: string[];
+  // 🔎 Recherche personnalisée
+  nbPersonnes: number;
+  setNbPersonnes: (n: number) => void;
+  hotelStars: string;
+  setHotelStars: (s: string) => void;
 }
 
 const DEFAULT_MONTHS = [
@@ -72,8 +78,13 @@ export function FilterForm({
   availableMonths = [],
   availableZones = [],
   availableCamps = [],
-  availablePackages = []
+  availablePackages = [],
+  nbPersonnes,
+  setNbPersonnes,
+  hotelStars,
+  setHotelStars
 }: FilterFormProps) {
+  const [showPerso, setShowPerso] = useState(false);
   const cities = availableCities.length > 0 ? ["Toutes les villes", ...availableCities] : ["Toutes les villes"];
   const months = availableMonths.length > 0 
     ? DEFAULT_MONTHS.filter(m => availableMonths.includes(m.value))
@@ -235,6 +246,21 @@ export function FilterForm({
                 Rechercher
               </span>
             </button>
+            <button
+              type="button"
+              onClick={() => setShowPerso(!showPerso)}
+              className={`h-12 px-3 rounded-xl border font-semibold text-sm shadow-sm transition focus:outline-none focus:ring-2 focus:ring-primary ${
+                showPerso
+                  ? 'border-primary bg-primary/10 text-primary'
+                  : 'border-border bg-background text-foreground hover:bg-muted'
+              }`}
+              title="Recherche personnalisée (personnes, hôtel…)"
+            >
+              <span className="flex items-center justify-center gap-1.5">
+                <SlidersHorizontal size={16} />
+                <span className="hidden md:inline">Personnalisé</span>
+              </span>
+            </button>
             {hasActiveFilters && (
               <button
                 type="button"
@@ -318,6 +344,48 @@ export function FilterForm({
                 <option value="court">Court séjour (≤20 nuits)</option>
                 <option value="long">Long séjour (&gt;20 nuits)</option>
               </select>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 🔎 Panneau recherche personnalisée */}
+      {showPerso && (
+        <div className="mt-4 p-4 rounded-xl border border-primary/20 bg-primary/5 space-y-4">
+          <div className="flex items-center gap-2 text-sm font-semibold text-primary">
+            <SlidersHorizontal size={16} />
+            Recherche personnalisée
+          </div>
+          <div className="grid gap-4 grid-cols-1 md:grid-cols-2">
+            <div className="flex flex-col">
+              <label className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                Nombre de personnes
+              </label>
+              <input
+                type="number"
+                min={1}
+                max={20}
+                value={nbPersonnes}
+                onChange={(e) => setNbPersonnes(Math.max(1, Math.min(20, parseInt(e.target.value) || 1)))}
+                className="h-12 w-full rounded-xl border border-input bg-background px-4 text-[15px] font-medium text-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary"
+              />
+              <span className="text-xs text-muted-foreground mt-1">Le prix affiché devient le prix total (× {nbPersonnes})</span>
+            </div>
+            <div className="flex flex-col">
+              <label className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                Type d'hôtel
+              </label>
+              <select
+                value={hotelStars}
+                onChange={(e) => setHotelStars(e.target.value)}
+                className="h-12 w-full rounded-xl border border-input bg-background px-4 text-[15px] font-medium text-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary"
+              >
+                <option value="all">Tous les hôtels</option>
+                <option value="3">3 étoiles</option>
+                <option value="4">4 étoiles</option>
+                <option value="5">5 étoiles</option>
+              </select>
+              <span className="text-xs text-muted-foreground mt-1">Ne montrer que les séjours avec ce niveau d'hôtel</span>
             </div>
           </div>
         </div>
