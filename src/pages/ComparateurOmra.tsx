@@ -469,7 +469,7 @@ export default function ComparateurOmra() {
         }
         // 🔎 Filtre personnalisé : type d'hôtel (3★/4★/5★)
         if (hotelStars !== 'all') {
-          filtered = filtered.filter(offer => extractStarsFromHotel(offer.hotel_makkah) === Number(hotelStars));
+          filtered = filtered.filter(offer => Number(offer.hotel_makkah_stars) === Number(hotelStars));
         }
         
         // Filtrer par agences sélectionnées
