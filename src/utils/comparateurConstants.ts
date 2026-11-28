@@ -81,7 +81,7 @@ export const getAgencyLogo = (agencyName: string): string | null => {
 export const extractStarsFromHotel = (hotelName: string | null): number => {
   if (!hotelName) return 3;
   
-  const starsMatch = hotelName.match(/(\d)\s*(?:étoiles?|\*)/i);
+  const starsMatch = hotelName.match(/(\d)\s*(?:⭐|★|étoiles?|\*)/i);
   if (starsMatch) {
     return parseInt(starsMatch[1]);
   }

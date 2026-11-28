@@ -258,7 +258,7 @@ export function FilterForm({
             >
               <span className="flex items-center justify-center gap-1.5">
                 <SlidersHorizontal size={16} />
-                <span className="hidden md:inline">Personnalisé</span>
+                <span>Personnalisé</span>
               </span>
             </button>
             {hasActiveFilters && (
