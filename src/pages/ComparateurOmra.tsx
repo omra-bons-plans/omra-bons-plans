@@ -149,9 +149,6 @@ export default function ComparateurOmra() {
   const [maxDuration, setMaxDuration] = useState<string>('');
   const [sortBy, setSortBy] = useState<string>('date_asc');
   const [showFilters, setShowFilters] = useState(false);
-  // 🔎 Recherche personnalisée : nombre de personnes + type d'hôtel
-  const [nbPersonnes, setNbPersonnes] = useState<number>(1);
-  const [hotelStars, setHotelStars] = useState<string>('all');
   const [mobileViewMode, setMobileViewMode] = useState<'cards' | 'compact'>('compact');
   const [desktopViewMode, setDesktopViewMode] = useState<'cards' | 'list'>('list');
   
@@ -467,10 +464,6 @@ export default function ComparateurOmra() {
         if (maxDuration) {
           filtered = filtered.filter(offer => offer.duration_nights <= parseInt(maxDuration));
         }
-        // 🔎 Filtre personnalisé : type d'hôtel (3★/4★/5★)
-        if (hotelStars !== 'all') {
-          filtered = filtered.filter(offer => Number(offer.hotel_makkah_stars) === Number(hotelStars));
-        }
         
         // Filtrer par agences sélectionnées
         if (selectedAgencies.length > 0) {
@@ -559,7 +552,7 @@ export default function ComparateurOmra() {
       isMounted = false;
       if (timeoutId) clearTimeout(timeoutId);
     };
-  }, [dataPhaseEnabled, selectedMonth, selectedCity, selectedFormula, priceMin, priceMax, maxDuration, hotelStars, sortBy, selectedAgencies.length, tripType, selectedDuration, selectedZone, selectedCamp, selectedPackage]);
+  }, [dataPhaseEnabled, selectedMonth, selectedCity, selectedFormula, priceMin, priceMax, maxDuration, sortBy, selectedAgencies.length, tripType, selectedDuration, selectedZone, selectedCamp, selectedPackage]);
 
   // ⚡ PAGINATION: Calculer offres paginées
   const totalPages = Math.ceil(offers.length / itemsPerPage);
@@ -570,7 +563,7 @@ export default function ComparateurOmra() {
   // Reset page quand les filtres changent
   useEffect(() => {
     setCurrentPage(1);
-  }, [selectedMonth, selectedCity, selectedFormula, priceMin, priceMax, maxDuration, hotelStars, sortBy, selectedAgencies, tripType, selectedZone, selectedCamp, selectedPackage]);
+  }, [selectedMonth, selectedCity, selectedFormula, priceMin, priceMax, maxDuration, sortBy, selectedAgencies, tripType, selectedZone, selectedCamp, selectedPackage]);
 
   // Scroll vers la liste des offres quand la page change
   useEffect(() => {
@@ -786,10 +779,6 @@ export default function ComparateurOmra() {
                 availableZones={availableZones}
                 availableCamps={availableCamps}
                 availablePackages={availablePackages}
-                nbPersonnes={nbPersonnes}
-                setNbPersonnes={setNbPersonnes}
-                hotelStars={hotelStars}
-                setHotelStars={setHotelStars}
             />
             </Suspense>
             
@@ -1189,12 +1178,12 @@ export default function ComparateurOmra() {
                   <div className="px-3 md:px-6 py-3 md:py-5 bg-gradient-to-r from-primary/10 via-primary/5 to-transparent relative overflow-hidden">
                     <div className="absolute inset-0 bg-gradient-to-r from-primary/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
                     <div className="flex flex-col gap-1 relative text-center">
-                      <span className="text-xs md:text-sm text-muted-foreground font-medium">{nbPersonnes > 1 ? `Prix total pour ${nbPersonnes} personnes` : 'Prix en chambre quadruple'}</span>
+                      <span className="text-xs md:text-sm text-muted-foreground font-medium">Prix en chambre quadruple</span>
                       <div className="flex flex-col md:flex-row items-center justify-center md:items-baseline gap-1 md:gap-2">
                         <span className="text-3xl md:text-4xl lg:text-5xl font-bold bg-gradient-to-r from-primary to-primary/70 bg-clip-text text-transparent group-hover:scale-105 transition-transform">
-                          {Number(offer.price_eur * nbPersonnes).toLocaleString('fr-FR')}€
+                          {Number(offer.price_eur).toLocaleString('fr-FR')}€
                         </span>
-                        <span className="text-xs md:text-sm text-muted-foreground font-medium">{nbPersonnes > 1 ? ' total' : '/ personne'}</span>
+                        <span className="text-xs md:text-sm text-muted-foreground font-medium">/ personne</span>
                       </div>
                     </div>
                   </div>
@@ -1602,11 +1591,11 @@ export default function ComparateurOmra() {
                           {/* Prix et bouton */}
                           <div className="lg:w-48 flex flex-col justify-between items-center lg:items-end gap-4 lg:border-l lg:border-primary/10 lg:pl-6">
                             <div className="text-center lg:text-right">
-                              <div className="text-sm text-muted-foreground mb-1">{nbPersonnes > 1 ? `Prix total ${nbPersonnes} pers.` : 'Prix par personne'}</div>
+                              <div className="text-sm text-muted-foreground mb-1">Prix par personne</div>
                               <div className="text-3xl lg:text-4xl font-bold bg-gradient-to-r from-primary to-primary/70 bg-clip-text text-transparent">
-                                {Number(offer.price_eur * nbPersonnes).toLocaleString('fr-FR')}€
+                                {Number(offer.price_eur).toLocaleString('fr-FR')}€
                               </div>
-                              <div className="text-xs text-muted-foreground mt-1">{nbPersonnes > 1 ? `soit ${Number(offer.price_eur).toLocaleString('fr-FR')}€ / pers.` : 'en chambre quadruple'}</div>
+                              <div className="text-xs text-muted-foreground mt-1">en chambre quadruple</div>
                             </div>
                             <div className="space-y-2">
                               <Button 
