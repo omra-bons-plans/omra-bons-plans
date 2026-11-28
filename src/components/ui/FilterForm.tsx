@@ -351,7 +351,7 @@ export function FilterForm({
 
       {/* 🔎 Panneau recherche personnalisée */}
       {showPerso && (
-        <div className="mt-4 p-4 rounded-xl border-2 border-primary/30 bg-primary/10 shadow-sm space-y-4">
+        <div className="mt-4 p-4 rounded-xl border border-primary/20 bg-primary/5 space-y-4">
           <div className="flex items-center gap-2 text-sm font-semibold text-primary">
             <SlidersHorizontal size={16} />
             Recherche personnalisée
@@ -369,7 +369,7 @@ export function FilterForm({
                 onChange={(e) => setNbPersonnes(Math.max(1, Math.min(20, parseInt(e.target.value) || 1)))}
                 className="h-12 w-full rounded-xl border border-input bg-background px-4 text-[15px] font-medium text-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary"
               />
-              <span className="text-xs text-muted-foreground mt-1">{nbPersonnes > 1 ? `Le prix affiché est le total pour ${nbPersonnes} personnes` : 'Prix affiché par personne'}</span>
+              <span className="text-xs text-muted-foreground mt-1">Le prix affiché devient le prix total (× {nbPersonnes})</span>
             </div>
             <div className="flex flex-col">
               <label className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
