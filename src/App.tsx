@@ -88,6 +88,7 @@ const OmraBadal = lazy(() => import("./pages/OmraBadal"));
 const DixDerniersJoursRamadan = lazy(() => import("./pages/DixDerniersJoursRamadan"));
 const DefinitionOmra = lazy(() => import("./pages/DefinitionOmra"));
 const QuandPartirOmra = lazy(() => import("./pages/QuandPartirOmra"));
+const EtudePrixOmra2027 = lazy(() => import("./pages/EtudePrixOmra2027"));
 const OmraDebutant = lazy(() => import("./pages/OmraDebutant"));
 const ConditionsOmra = lazy(() => import("./pages/ConditionsOmra"));
 const ComparateurOmraFrance = lazy(() => import("./pages/ComparateurOmraFrance"));
@@ -339,6 +340,7 @@ const App = () => (
                    <Route path="/10-derniers-jours-ramadan" element={<DixDerniersJoursRamadan />} />
                    <Route path="/definition-omra" element={<DefinitionOmra />} />
                    <Route path="/quand-partir-omra" element={<QuandPartirOmra />} />
+                   <Route path="/etude-prix-omra-2027" element={<EtudePrixOmra2027 />} />
                    <Route path="/omra-debutant" element={<OmraDebutant />} />
                    <Route path="/conditions-omra" element={<ConditionsOmra />} />
                    <Route path="/comparateur-omra-france" element={<ComparateurOmraFrance />} />
