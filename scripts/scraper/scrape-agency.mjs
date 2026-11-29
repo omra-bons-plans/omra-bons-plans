@@ -1,69 +1,61 @@
 #!/usr/bin/env node
 /**
- * Scraper d'offres Omra — v2.
+ * Scraper d'offres Omra — multi-agences (config par site).
  * Une ligne par DATE de départ ; prix = minimum (chambre Quadruple).
- * Chaque page d'agence contient plusieurs « Départ le JJ/MM/AAAA »,
- * chacun avec 4 types de chambre (Quadruple/Triple/Double/Individuelle).
+ * Chaque agence a son parseur (parseOffers) : structures différentes.
  */
 import puppeteer from 'puppeteer';
 import crypto from 'crypto';
 
-const AGENCY = {
-  name: 'Omra Pour Tous',
-  url: 'https://omrapourtous.com/',
-  listingPages: [
-    'https://omrapourtous.com/omra-2026-omra-2027/',
-    'https://omrapourtous.com/omra-ramadan/',
-    'https://omrapourtous.com/omra-ramadan-2027/',
-  ],
-  offerUrlPattern: /\/tour\//,
-};
-
 const MONTHS = '(janvier|fevrier|février|mars|avril|mai|juin|juillet|aout|août|septembre|octobre|novembre|decembre|décembre|ramadan)';
 const CITIES = '(Paris|Lyon|Marseille|Bruxelles|Genève|Toulouse|Nice|Bordeaux)';
 
+const MONTH_NUM = { janvier: 1, fevrier: 2, février: 2, mars: 3, avril: 4, mai: 5, juin: 6, juillet: 7, aout: 8, août: 8, septembre: 9, octobre: 10, novembre: 11, decembre: 12, décembre: 12 };
+
 function cleanText(s) {
-  return (s || '').replace(/\s+/g, ' ').replace(/&nbsp;/g, ' ').trim();
+  return (s || '').replace(/\s+/g, ' ').replace(/&nbsp;/g, ' ').replace(/&rsquo;/g, "'").trim();
+}
+function cap(s) { return s ? s[0].toUpperCase() + s.slice(1) : s; }
+function monthToNum(m) { return MONTH_NUM[(m || '').toLowerCase()] || null; }
+function pad(n) { return String(n).padStart(2, '0'); }
+function durationFromDates(a, b) {
+  if (!a || !b) return null;
+  const d1 = new Date(a), d2 = new Date(b);
+  return Math.max(1, Math.round((d2 - d1) / 86400000));
 }
 
-function parseTitle(title) {
-  const t = cleanText(title);
-  const monthMatch = t.match(new RegExp(MONTHS + '\\s+(\\d{4})', 'i'));
-  const cityMatch = t.match(new RegExp(CITIES, 'i'));
-  return {
-    month: monthMatch ? monthMatch[1].replace(/fevrier/i, 'Février').replace(/aout/i, 'Août').replace(/decembre/i, 'Décembre') + ' ' + monthMatch[2] : null,
-    city: cityMatch ? cityMatch[1] : null,
-  };
+function cleanHotelName(s) {
+  return cleanText(s)
+    .replace(/\(ou similaire[^)]*\)/gi, '')
+    .replace(/pendant\s+\d+\s*nuits/gi, '')
+    .replace(/–.*$/, '')
+    .trim();
+}
+
+/** Cherche le premier prix (nombre + €) à proximité d'un mot-clé, en ignorant les balises HTML. */
+function priceNear(html, keyword) {
+  const i = html.indexOf(keyword);
+  if (i < 0) return null;
+  const win = html.slice(i, i + 160).replace(/<[^>]+>/g, ' ');
+  const m = win.match(/(\d[\d\s\u00a0]{1,8})\s*€/);
+  return m ? parseInt(m[1].replace(/[\s\u00a0]/g, '')) : null;
 }
 
 function extractJsonLd(html) {
   const blocks = [];
   const re = /<script[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi;
   let m;
-  while ((m = re.exec(html)) !== null) {
-    try { blocks.push(JSON.parse(m[1])); } catch (e) { /* ignore */ }
-  }
+  while ((m = re.exec(html)) !== null) { try { blocks.push(JSON.parse(m[1])); } catch (e) {} }
   return blocks;
 }
-
-function findProduct(blocks) {
+function findType(blocks, type) {
   for (const b of blocks) {
     const list = b['@graph'] || (Array.isArray(b) ? b : [b]);
-    for (const item of list) if (item && item['@type'] === 'Product') return item;
-    if (b['@type'] === 'Product') return b;
+    for (const item of list) if (item && item['@type'] === type) return item;
+    if (b['@type'] === type) return b;
   }
   return null;
 }
-
-function findFaq(blocks) {
-  for (const b of blocks) {
-    const list = b['@graph'] || (Array.isArray(b) ? b : [b]);
-    for (const item of list) if (item && item['@type'] === 'FAQPage') return item;
-    if (b['@type'] === 'FAQPage') return b;
-  }
-  return null;
-}
-
 function extractMinPriceFromFaq(faq) {
   if (!faq || !faq.mainEntity) return null;
   const qs = Array.isArray(faq.mainEntity) ? faq.mainEntity : [faq.mainEntity];
@@ -75,100 +67,175 @@ function extractMinPriceFromFaq(faq) {
   return null;
 }
 
-function cleanHotelName(s) {
-  return cleanText(s)
-    .replace(/\(ou similaire[^)]*\)/gi, '')
-    .replace(/pendant\s+\d+\s*nuits/gi, '')
-    .replace(/–.*$/, '')
-    .trim();
-}
+/* ============================================================
+ * PARSEURS PAR AGENCE
+ * ============================================================ */
 
-/** Extrait une entrée PAR date de départ : { date, price_eur (min), hotels }. */
-function extractDatesWithPrices(html) {
-  const out = [];
+// --- Omra Pour Tous : page = plusieurs « Départ le JJ/MM/AAAA » × 4 chambres ---
+function parseOmraPourTous(html, url, agency) {
+  const blocks = extractJsonLd(html);
+  const product = findType(blocks, 'Product');
+  const faq = findType(blocks, 'FAQPage');
+  const title = product ? cleanText(product.name) : cleanText((html.match(/<title>([^<]*)<\/title>/) || [])[1] || '');
+  const tm = title.match(new RegExp(MONTHS + '\\s+(\\d{4})', 'i'));
+  const cm = title.match(new RegExp(CITIES, 'i'));
+  const month = tm ? cap(tm[1]) + ' ' + tm[2] : null;
+  const city = cm ? cm[1] : null;
+  const pageMin = extractMinPriceFromFaq(faq) || (product?.offers?.price ? parseInt(product.offers.price) : null);
+  const availability = product?.offers?.availability || null;
+  const productId = product?.productID || null;
+  const duration = (html.match(/(?:&nbsp;|\s)(\d+)\s*nuits/i) || html.match(/(\d+)\s*nuits/i))?.[1] || null;
+
   const dateMatches = [...html.matchAll(/Départ\s+le\s+(\d{2})\/(\d{2})\/(\d{4})/gi)];
   const tarifPositions = [...html.matchAll(/class="tarifs-sejour"/g)].map(m => m.index);
+  const out = [];
 
   for (let i = 0; i < dateMatches.length; i++) {
     const dm = dateMatches[i];
     const date = `${dm[3]}-${dm[2]}-${dm[1]}`;
     const datePos = dm.index;
     const nextDatePos = i + 1 < dateMatches.length ? dateMatches[i + 1].index : html.length;
-
     const tarifPos = tarifPositions.find(t => t > datePos && t < nextDatePos);
     if (tarifPos == null) continue;
 
-    // le segment contient les hôtels (avant tarifs-sejour) ET les prix (dedans)
     const segment = html.slice(datePos, nextDatePos);
-    const prices = [...segment.matchAll(/tarif-prix[^>]*>([\d\s\u00a0]+)\s*€/g)]
-      .map(m => parseInt(m[1].replace(/[\s\u00a0]/g, '')))
-      .filter(Boolean);
-
+    const prices = [...segment.matchAll(/tarif-prix[^>]*>([\d\s\u00a0]+)\s*€/g)].map(m => parseInt(m[1].replace(/[\s\u00a0]/g, ''))).filter(Boolean);
     const makkah = (segment.match(/hôtel\s+(?:5\*|4\*|3\*)?\s*à\s+Makkah\s*:\s*([^<(]+)/i) || [])[1];
     const medinah = (segment.match(/hôtel\s+(?:5\*|4\*|3\*)?\s*à\s+Médine\s*:\s*([^<(]+)/i) || [])[1];
 
+    const hash = crypto.createHash('md5').update(agency.name + '|' + (productId || url) + '|' + date + '|' + (prices[0] || 0) + '|' + cleanHotelName(makkah)).digest('hex').slice(0, 12);
     out.push({
-      date,
-      price_eur: prices.length ? Math.min(...prices) : null,
-      room_types: prices.length,
-      hotel_makkah: cleanHotelName(makkah),
-      hotel_medinah: cleanHotelName(medinah),
+      agency_name: agency.name, agency_url: agency.url,
+      offer_title: title, offer_url: url,
+      price_eur: prices.length ? Math.min(...prices) : pageMin,
+      month_departure: month, departure_city: city,
+      duration_nights: duration ? parseInt(duration) : null,
+      hotel_makkah: cleanHotelName(makkah), hotel_medinah: cleanHotelName(medinah),
+      date_start: date, date_end: null,
+      availability, source_hash: 'scrape_' + hash, formula_type: 'essentiel',
     });
   }
   return out;
 }
 
-function extractDuration(html) {
-  const m = html.match(/(?:&nbsp;|\s)(\d+)\s*nuits/i) || html.match(/(\d+)\s*nuits/i);
-  return m ? parseInt(m[1]) : null;
+// --- Pelerinhajj : 1 offre = 1 page, « du JJ au JJ Mois AAAA » dans le titre ---
+function parsePelerinhajj(html, url, agency) {
+  const title = cleanText((html.match(/<title>([^<]*)<\/title>/) || [])[1] || '');
+  let date_start = null, date_end = null, month = null;
+  // « du 03 au 12 Décembre 2026 » (même mois)
+  let dr = title.match(/du\s+(\d{1,2})\s+au\s+(\d{1,2})\s+([a-zA-ZÀ-ÿûéèê]+)\s+(\d{4})/i);
+  if (dr) {
+    const mn = monthToNum(dr[3]);
+    month = cap(dr[3]) + ' ' + dr[4];
+    if (mn) {
+      date_start = `${dr[4]}-${pad(mn)}-${pad(dr[1])}`;
+      date_end = `${dr[4]}-${pad(mn)}-${pad(dr[2])}`;
+    }
+  } else {
+    // « du 23 décembre au 01 janvier 2027 » (à cheval sur 2 mois)
+    dr = title.match(/du\s+(\d{1,2})\s+([a-zA-ZÀ-ÿûéèê]+)\s+au\s+(\d{1,2})\s+([a-zA-ZÀ-ÿûéèê]+)\s+(\d{4})/i);
+    if (dr) {
+      const mn1 = monthToNum(dr[2]);
+      const mn2 = monthToNum(dr[4]);
+      month = cap(dr[4]) + ' ' + dr[5];
+      if (mn1 && mn2) {
+        const year = parseInt(dr[5]);
+        // si le mois de fin est AVANT le mois de début (déc → janv), le départ est l'année d'avant
+        const startYear = mn2 < mn1 ? year - 1 : year;
+        date_start = `${startYear}-${pad(mn1)}-${pad(dr[1])}`;
+        date_end = `${year}-${pad(mn2)}-${pad(dr[3])}`;
+      }
+    }
+  }
+  const price_eur = priceNear(html, 'À partir de') || priceNear(html, 'Quadruple');
+  const cityM = html.match(/départ de\s*(Paris|Lyon|Marseille|Bruxelles)/i) || url.match(/(paris|lyon|marseille|bruxelles)/i);
+  const city = cityM ? cap(cityM[1]) : null;
+  const hotels = [...html.matchAll(/[Hh]ôtel\s+([A-Z][A-Za-zÀ-ÿ\s]+?)\s+(\d)\s*[★*]/g)].map(m => m[1].trim());
+
+  const hash = crypto.createHash('md5').update(agency.name + '|' + url + '|' + (date_start || '') + '|' + (price_eur || 0)).digest('hex').slice(0, 12);
+  return [{
+    agency_name: agency.name, agency_url: agency.url,
+    offer_title: title, offer_url: url,
+    price_eur,
+    month_departure: month, departure_city: city,
+    duration_nights: durationFromDates(date_start, date_end),
+    hotel_makkah: hotels[0] || null, hotel_medinah: hotels[1] || null,
+    date_start, date_end,
+    source_hash: 'scrape_' + hash, formula_type: 'essentiel',
+  }];
 }
 
-async function scrapeOffer(page, url, agency) {
-  let html = '';
-  try {
-    await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 35000 });
-    await new Promise(r => setTimeout(r, 1500));
-    html = await page.content();
-  } catch (e) {
-    return [{ url, error: 'fetch_failed: ' + e.message.slice(0, 80) }];
+/* ============================================================
+ * CONFIG AGENCES
+ * ============================================================ */
+const AGENCIES = [
+  {
+    name: 'Omra Pour Tous',
+    url: 'https://omrapourtous.com/',
+    listingPages: [
+      'https://omrapourtous.com/omra-2026-omra-2027/',
+      'https://omrapourtous.com/omra-ramadan/',
+      'https://omrapourtous.com/omra-ramadan-2027/',
+    ],
+    offerUrlPattern: /\/tour\//,
+    parseOffers: parseOmraPourTous,
+  },
+  {
+    name: 'Pelerinhajj',
+    url: 'https://pelerinhajj.com/',
+    listingPages: [
+      'https://pelerinhajj.com/omra-2026/',
+      'https://pelerinhajj.com/omra-decembre/',
+      'https://pelerinhajj.com/omra-janvier/',
+      'https://pelerinhajj.com/omra-ramadan/',
+      'https://pelerinhajj.com/omra-mars/',
+      'https://pelerinhajj.com/omra-bruxelles/',
+      'https://pelerinhajj.com/omra-lyon/',
+      'https://pelerinhajj.com/omra-marseille/',
+      'https://pelerinhajj.com/omra-pas-chere/',
+    ],
+    offerUrlPattern: /\/omra-du-/,
+    parseOffers: parsePelerinhajj,
+  },
+];
+
+/* ============================================================
+ * ORCHESTRATION
+ * ============================================================ */
+async function scrapeAgency(page, agency) {
+  const offerUrls = new Set();
+  for (const listingUrl of agency.listingPages) {
+    try {
+      await page.goto(listingUrl, { waitUntil: 'domcontentloaded', timeout: 40000 });
+      await new Promise(r => setTimeout(r, 1200));
+      const links = await page.$$eval('a[href]', els => els.map(e => e.href));
+      for (const l of links) if (agency.offerUrlPattern.test(l)) offerUrls.add(l.split('#')[0].split('?')[0]);
+    } catch (e) {
+      console.error(`  listing échec ${listingUrl}: ${e.message.slice(0, 70)}`);
+    }
   }
+  console.error(`[${agency.name}] ${offerUrls.size} pages d'offres`);
 
-  const blocks = extractJsonLd(html);
-  const product = findProduct(blocks);
-  const faq = findFaq(blocks);
-
-  const title = product ? cleanText(product.name) : cleanText((html.match(/<title>([^<]*)<\/title>/) || [])[1] || '');
-  const parsed = parseTitle(title);
-  const pageMin = extractMinPriceFromFaq(faq) || (product?.offers?.price ? parseInt(product.offers.price) : null);
-  const availability = product?.offers?.availability || null;
-  const productId = product?.productID || null;
-  const duration = extractDuration(html);
-  const dates = extractDatesWithPrices(html);
-
-  // une offre par date de départ
-  return dates.map((d) => {
-    // hash STABLE (identique d'une semaine à l'autre) : agence + url + date + prix + hôtel
-    const hash = crypto.createHash('md5').update(agency.name + '|' + (productId || url) + '|' + d.date + '|' + (d.price_eur || 0) + '|' + (d.hotel_makkah || '')).digest('hex').slice(0, 12);
-    return {
-      agency_name: agency.name,
-      agency_url: agency.url,
-      offer_title: title,
-      offer_url: url,
-      price_eur: d.price_eur || pageMin,
-      month_departure: parsed.month,
-      departure_city: parsed.city,
-      duration_nights: duration,
-      hotel_makkah: d.hotel_makkah,
-      hotel_medinah: d.hotel_medinah,
-      date_start: d.date,
-      date_end: null,
-      room_types: d.room_types,
-      availability,
-      product_id: productId,
-      source_hash: 'scrape_' + hash,
-      formula_type: 'essentiel',
-    };
-  });
+  const offers = [];
+  let i = 0;
+  for (const url of offerUrls) {
+    i++;
+    let html = '';
+    try {
+      await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 35000 });
+      await new Promise(r => setTimeout(r, 1000));
+      html = await page.content();
+    } catch (e) {
+      console.error(`  [${i}/${offerUrls.size}] ERREUR ${url}`);
+      continue;
+    }
+    const result = agency.parseOffers(html, url, agency);
+    for (const o of result) {
+      offers.push(o);
+      console.error(`  [${i}/${offerUrls.size}] ${url.split('/').slice(-2)[0]}: ${o.date_start || '?'} → ${o.price_eur || '?'}€`);
+    }
+  }
+  return offers;
 }
 
 async function main() {
@@ -176,36 +243,13 @@ async function main() {
   const page = await browser.newPage();
   await page.setUserAgent('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36');
 
-  const offerUrls = new Set();
-  for (const listingUrl of AGENCY.listingPages) {
-    try {
-      await page.goto(listingUrl, { waitUntil: 'domcontentloaded', timeout: 40000 });
-      await new Promise(r => setTimeout(r, 1500));
-      const links = await page.$$eval('a[href]', els => els.map(e => e.href));
-      for (const l of links) if (AGENCY.offerUrlPattern.test(l)) offerUrls.add(l.split('#')[0].split('?')[0]);
-    } catch (e) {
-      console.error(`listing échec ${listingUrl}: ${e.message.slice(0, 80)}`);
-    }
+  const all = [];
+  for (const agency of AGENCIES) {
+    const offers = await scrapeAgency(page, agency);
+    all.push(...offers);
   }
-  console.error(`[${AGENCY.name}] ${offerUrls.size} pages d'offres`);
-
-  const offers = [];
-  let i = 0;
-  for (const url of offerUrls) {
-    i++;
-    const result = await scrapeOffer(page, url, AGENCY);
-    for (const o of result) {
-      if (o.error) {
-        console.error(`  [${i}/${offerUrls.size}] ERREUR ${url}`);
-      } else {
-        offers.push(o);
-        console.error(`  [${i}/${offerUrls.size}] ${url.split('/').slice(-2)[0]}: ${o.date_start || '?'} → ${o.price_eur}€`);
-      }
-    }
-  }
-
   await browser.close();
-  console.log(JSON.stringify(offers, null, 2));
+  console.log(JSON.stringify(all, null, 2));
 }
 
 main().catch(e => { console.error('FATAL', e); process.exit(1); });
