@@ -56,47 +56,41 @@ async function main() {
 
   // 1. récupérer les offres existantes de cette agence (par nom, plus fiable que l'URL)
   const existing = await supabaseRpc('GET',
-    `omra_offers?select=id,offer_url,price_eur,is_complet&agency_name=eq.${encodeURIComponent(agencyName)}&status=eq.active&limit=5000`
+    `omra_offers?select=id,source_hash,price_eur,is_complet&agency_name=eq.${encodeURIComponent(agencyName)}&status=eq.active&limit=5000`
   );
   console.log(`[sync] ${existing.length} offres existantes en base`);
 
-  // grouper par URL (plusieurs lignes peuvent partager la même URL)
-  const byUrl = new Map();
-  for (const o of existing) {
-    if (!byUrl.has(o.offer_url)) byUrl.set(o.offer_url, []);
-    byUrl.get(o.offer_url).push(o);
-  }
-  const scrapedUrls = new Set(scraped.map(o => o.offer_url));
+  // matching par source_hash (stable, unique par date)
+  const existingByHash = new Map(existing.map(o => [o.source_hash, o]));
+  const scrapedHashes = new Set(scraped.map(o => o.source_hash));
 
   // 2. préparer les écritures
   const inserts = [];
   const priceUpdates = [];
-  const completUrls = [];
+  const completIds = [];
   for (const o of scraped) {
-    const rows = byUrl.get(o.offer_url);
-    if (!rows) {
+    const found = existingByHash.get(o.source_hash);
+    if (!found) {
       inserts.push(o);
-    } else {
-      const needsUpdate = rows.some(r => r.price_eur !== o.price_eur || r.is_complet);
-      if (needsUpdate) priceUpdates.push({ url: o.offer_url, price: o.price_eur });
+    } else if (found.price_eur !== o.price_eur || found.is_complet) {
+      priceUpdates.push({ id: found.id, price: o.price_eur });
     }
   }
-  for (const [url, rows] of byUrl) {
-    if (!scrapedUrls.has(url) && rows.some(r => !r.is_complet)) completUrls.push(url);
+  for (const [hash, rec] of existingByHash) {
+    if (!scrapedHashes.has(hash) && !rec.is_complet) completIds.push(rec.id);
   }
 
   if (dryRun) {
     console.log('\n===== DRY-RUN (aucune écriture) =====');
-    console.log(`${inserts.length} à AJOUTER, ${priceUpdates.length} à mettre à jour, ${completUrls.length} à marquer « Complet »`);
-    for (const o of inserts) console.log(`  + ${o.price_eur}€  ${o.month_departure || ''} ${o.departure_city || ''}  ${o.offer_url}`);
-    for (const p of priceUpdates) console.log(`  ~ ${p.price}€  ${p.url}`);
-    for (const u of completUrls) console.log(`  ✕ COMPLET  ${u}`);
+    console.log(`${inserts.length} à AJOUTER, ${priceUpdates.length} à mettre à jour, ${completIds.length} à marquer « Complet »`);
+    for (const o of inserts) console.log(`  + ${o.price_eur}€  ${o.date_start || ''}  ${o.offer_url.split('/').slice(-2)[0]}`);
+    for (const p of priceUpdates) console.log(`  ~ ${p.price}€  (id ${p.id.slice(0, 8)})`);
+    for (const id of completIds) console.log(`  ✕ COMPLET  (id ${id.slice(0, 8)})`);
     console.log('=======================================');
     return;
   }
 
   // 3. écrire
-  let inserted = 0, updated = 0, markedComplet = 0;
   for (const o of inserts) {
     await supabaseRpc('POST', 'omra_offers', {
       agency_name: o.agency_name,
@@ -110,8 +104,6 @@ async function main() {
       departure_city: o.departure_city,
       formula_type: o.formula_type || 'essentiel',
       duration_nights: o.duration_nights,
-      makkah_nights: o.makkah_nights || null,
-      medina_nights: o.medina_nights || null,
       hotel_makkah: o.hotel_makkah,
       hotel_medinah: o.hotel_medinah,
       source_hash: o.source_hash,
@@ -121,26 +113,19 @@ async function main() {
       flights_included: true,
       scraped_at: new Date().toISOString(),
     });
-    inserted++;
   }
   for (const p of priceUpdates) {
-    for (const r of byUrl.get(p.url)) {
-      await supabaseRpc('PATCH', `omra_offers?id=eq.${r.id}`, {
-        price_eur: p.price,
-        is_complet: false,
-        scraped_at: new Date().toISOString(),
-      });
-    }
-    updated++;
+    await supabaseRpc('PATCH', `omra_offers?id=eq.${p.id}`, {
+      price_eur: p.price,
+      is_complet: false,
+      scraped_at: new Date().toISOString(),
+    });
   }
-  for (const u of completUrls) {
-    for (const r of byUrl.get(u)) {
-      await supabaseRpc('PATCH', `omra_offers?id=eq.${r.id}`, { is_complet: true });
-    }
-    markedComplet++;
+  for (const id of completIds) {
+    await supabaseRpc('PATCH', `omra_offers?id=eq.${id}`, { is_complet: true });
   }
 
-  console.log(`[sync] ✅ ${inserted} ajoutées, ${updated} mises à jour, ${markedComplet} marquées « Complet »`);
+  console.log(`[sync] ✅ ${inserts.length} ajoutées, ${priceUpdates.length} mises à jour, ${completIds.length} marquées « Complet »`);
 }
 
 main().catch(e => { console.error('❌', e.message); process.exit(1); });
