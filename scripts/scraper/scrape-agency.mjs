@@ -165,6 +165,38 @@ function parsePelerinhajj(html, url, agency) {
   }];
 }
 
+// --- Tawaf : 1 offre = 1 page, « À partir de X € », date dans le titre/URL ---
+function parseTawaf(html, url, agency) {
+  const title = cleanText((html.match(/<title>([^<]*)<\/title>/) || [])[1] || '');
+  const yearM = title.match(/(20\d{2})/);
+  const year = yearM ? yearM[1] : null;
+  let dm = title.match(new RegExp(`dès le\\s+(\\d{1,2})\\s+${MONTHS}`, 'i'))
+    || title.match(new RegExp(`du\\s+(\\d{1,2})\\s+au\\s+\\d{1,2}\\s+${MONTHS}`, 'i'))
+    || title.match(new RegExp(`(\\d{1,2})\\s+${MONTHS}\\s+(?:20\\d{2})`, 'i'))
+    || url.match(new RegExp(`(\\d{1,2})-${MONTHS}`, 'i'));
+  let date_start = null, month = null;
+  if (dm && year) {
+    const mn = monthToNum(dm[2]);
+    month = cap(dm[2]) + ' ' + year;
+    if (mn) date_start = `${year}-${pad(mn)}-${pad(dm[1])}`;
+  }
+  const price_eur = priceNear(html, 'À partir de');
+  const makkahM = html.match(/Hôtel à La Mecque[\s\S]{0,40}?([A-ZÀ-ÿ][A-Za-zÀ-ÿ]{2,})/i);
+  const medinahM = html.match(/Hôtel à Médine\s*([A-ZÀ-ÿ][A-Za-zÀ-ÿ]{2,})/i);
+  const hash = crypto.createHash('md5').update(agency.name + '|' + url + '|' + (date_start || '') + '|' + (price_eur || 0)).digest('hex').slice(0, 12);
+  return [{
+    agency_name: agency.name, agency_url: agency.url,
+    offer_title: title, offer_url: url,
+    price_eur,
+    month_departure: month, departure_city: null,
+    duration_nights: null,
+    hotel_makkah: makkahM ? makkahM[1].trim() : null,
+    hotel_medinah: medinahM ? medinahM[1].trim() : null,
+    date_start, date_end: null,
+    source_hash: 'scrape_' + hash, formula_type: 'essentiel',
+  }];
+}
+
 /* ============================================================
  * CONFIG AGENCES
  * ============================================================ */
@@ -196,6 +228,20 @@ const AGENCIES = [
     ],
     offerUrlPattern: /\/omra-du-/,
     parseOffers: parsePelerinhajj,
+  },
+  {
+    name: 'TAWAF',
+    url: 'https://www.tawaf.fr/',
+    listingPages: [
+      'https://www.tawaf.fr/omra-2026-2027',
+      'https://www.tawaf.fr/omra-decembre',
+      'https://www.tawaf.fr/omra-janvier',
+      'https://www.tawaf.fr/omra-fevrier',
+      'https://www.tawaf.fr/omra-mars',
+      'https://www.tawaf.fr/omra-ramadan',
+    ],
+    offerUrlPattern: /\/omra-[a-zéû]+-\d{2,}/,
+    parseOffers: parseTawaf,
   },
 ];
 
