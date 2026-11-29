@@ -34,7 +34,8 @@ async function supabaseRpc(method, path, body) {
     const txt = await res.text();
     throw new Error(`${method} ${path} → ${res.status}: ${txt.slice(0, 150)}`);
   }
-  return res.json();
+  const txt = await res.text();
+  return txt ? JSON.parse(txt) : [];
 }
 
 async function main() {
