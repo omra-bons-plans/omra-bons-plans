@@ -177,21 +177,25 @@ function parseTawaf(html, url, agency) {
   let date_start = null, month = null;
   if (dm && year) {
     const mn = monthToNum(dm[2]);
-    month = cap(dm[2]) + ' ' + year;
+    const mnStr = dm[2].toLowerCase().replace(/fevrier/g, 'février').replace(/aout/g, 'août').replace(/decembre/g, 'décembre');
+    month = cap(mnStr) + ' ' + year;
     if (mn) date_start = `${year}-${pad(mn)}-${pad(dm[1])}`;
   }
   const price_eur = priceNear(html, 'À partir de');
-  const makkahM = html.match(/Hôtel à La Mecque[\s\S]{0,40}?([A-ZÀ-ÿ][A-Za-zÀ-ÿ]{2,})/i);
-  const medinahM = html.match(/Hôtel à Médine\s*([A-ZÀ-ÿ][A-Za-zÀ-ÿ]{2,})/i);
+  const cityM = html.match(/départ de\s*(Paris|Lyon|Marseille|Bruxelles|Toulouse|Nice|Bordeaux)/i);
+  const departure_city = cityM ? cap(cityM[1]) : 'Paris';
+  // hôtels : « Hôtel à La Mecque ★★★★★ Conrad » / « Hôtel à Médine Bosphorus »
+  const makkahM = html.match(/Hôtel à La Mecque[^A-Za-zÀ-ÿ]*([A-Za-zÀ-ÿ]+)/i);
+  const medinahM = html.match(/Hôtel à Médine\s*[★*]*\s*([A-Za-zÀ-ÿ]+)/i);
   const hash = crypto.createHash('md5').update(agency.name + '|' + url + '|' + (date_start || '') + '|' + (price_eur || 0)).digest('hex').slice(0, 12);
   return [{
     agency_name: agency.name, agency_url: agency.url,
     offer_title: title, offer_url: url,
     price_eur,
-    month_departure: month, departure_city: null,
+    month_departure: month, departure_city,
     duration_nights: null,
-    hotel_makkah: makkahM ? makkahM[1].trim() : null,
-    hotel_medinah: medinahM ? medinahM[1].trim() : null,
+    hotel_makkah: makkahM ? makkahM[1] : null,
+    hotel_medinah: medinahM ? medinahM[1] : null,
     date_start, date_end: null,
     source_hash: 'scrape_' + hash, formula_type: 'essentiel',
   }];
