@@ -170,7 +170,7 @@ function parseTawaf(html, url, agency) {
   const title = cleanText((html.match(/<title>([^<]*)<\/title>/) || [])[1] || '');
   const yearM = title.match(/(20\d{2})/);
   const year = yearM ? yearM[1] : null;
-  let dm = title.match(new RegExp(`dès le\\s+(\\d{1,2})\\s+${MONTHS}`, 'i'))
+  const dm = title.match(new RegExp(`dès le\\s+(\\d{1,2})\\s+${MONTHS}`, 'i'))
     || title.match(new RegExp(`du\\s+(\\d{1,2})\\s+au\\s+\\d{1,2}\\s+${MONTHS}`, 'i'))
     || title.match(new RegExp(`(\\d{1,2})\\s+${MONTHS}\\s+(?:20\\d{2})`, 'i'))
     || url.match(new RegExp(`(\\d{1,2})-${MONTHS}`, 'i'));
@@ -180,7 +180,23 @@ function parseTawaf(html, url, agency) {
     const mnStr = dm[2].toLowerCase().replace(/fevrier/g, 'février').replace(/aout/g, 'août').replace(/decembre/g, 'décembre');
     month = cap(mnStr) + ' ' + year;
     if (mn) date_start = `${year}-${pad(mn)}-${pad(dm[1])}`;
+  } else if (year) {
+    // « du 9 février au 11 mars » (à cheval sur 2 mois)
+    const cross = title.match(new RegExp(`du\\s+(\\d{1,2})\\s+${MONTHS}\\s+au\\s+(\\d{1,2})\\s+${MONTHS}`, 'i'));
+    if (cross) {
+      const mn1 = monthToNum(cross[2]);
+      const mn2 = monthToNum(cross[4]);
+      if (mn1 && mn2) {
+        const startYear = mn2 < mn1 ? year - 1 : year;
+        date_start = `${startYear}-${pad(mn1)}-${pad(cross[1])}`;
+        month = cap(cross[2].toLowerCase().replace(/fevrier/g, 'février').replace(/decembre/g, 'décembre')) + ' ' + year;
+      }
+    }
   }
+
+  // page générique (pas une vraie offre) → ignorer
+  if (!date_start) return [];
+
   const price_eur = priceNear(html, 'À partir de');
   const cityM = html.match(/départ de\s*(Paris|Lyon|Marseille|Bruxelles|Toulouse|Nice|Bordeaux)/i);
   const departure_city = cityM ? cap(cityM[1]) : 'Paris';
