@@ -78,8 +78,21 @@ async function main() {
   const file = process.argv[2];
   const dryRun = process.argv.includes('--dry-run');
   if (!file) { console.error('Usage : node sync-offers.mjs <fichier.json> [--dry-run]'); process.exit(1); }
-  const scraped = JSON.parse(fs.readFileSync(file, 'utf8')).filter(o => !o.error && o.price_eur);
+  const todayISO = new Date().toISOString().split('T')[0];
+  const scraped = JSON.parse(fs.readFileSync(file, 'utf8')).filter(o => !o.error && o.price_eur && o.date_start && o.date_start >= todayISO);
+  const dropped = JSON.parse(fs.readFileSync(file, 'utf8')).length - scraped.length;
+  if (dropped > 0) console.log(`[sync] 🗑 ${dropped} offre(s) expirée(s) ou sans date ignorée(s)`);
   if (!scraped.length) { console.log('⚠️ aucune offre valide'); return; }
+
+  // Supprimer les offres expirées en base (départs déjà passés)
+  if (!dryRun) {
+    try {
+      await supabaseRpc('DELETE', `omra_offers?date_start=lt.${todayISO}&status=eq.active`);
+      console.log('[sync] 🗑 offres expirées supprimées de la base');
+    } catch (e) {
+      console.error(`[sync] ⚠️ suppression offres expirées: ${e.message.slice(0, 120)}`);
+    }
+  }
 
   const byAgency = new Map();
   for (const o of scraped) {

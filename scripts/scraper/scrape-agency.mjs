@@ -549,10 +549,11 @@ async function main() {
   const page = await browser.newPage();
   await page.setUserAgent('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36');
 
+  const todayISO = new Date().toISOString().split('T')[0];
   const all = [];
   for (const agency of AGENCIES) {
     try {
-      const offers = await scrapeAgency(page, agency);
+      const offers = (await scrapeAgency(page, agency)).filter(o => o.date_start && o.date_start >= todayISO);
       all.push(...offers);
     } catch (e) {
       console.error(`FATAL agence ${agency.name}: ${e.message.slice(0, 120)}`);
