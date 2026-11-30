@@ -25,8 +25,12 @@ async function supabaseRpc(method, path, body) {
 }
 
 async function syncAgency(agencyName, offers, dryRun) {
+  // dédoublonner par source_hash (2 offres identiques = 1)
   const seen = new Set();
-  const uniq = offers.filter(o => !(seen.has(o.source_hash) || seen.add(o.source_hash)));
+  const uniq = [];
+  for (const o of offers) {
+    if (!seen.has(o.source_hash)) { seen.add(o.source_hash); uniq.push(o); }
+  }
   console.log(`[sync] ${agencyName} — ${uniq.length} offres scrapées`);
 
   const existing = await supabaseRpc('GET',
@@ -40,7 +44,7 @@ async function syncAgency(agencyName, offers, dryRun) {
   for (const o of uniq) {
     const found = existingByHash.get(o.source_hash);
     if (!found) inserts.push(o);
-    else if (found.price_eur !== o.price_eur || found.is_complet) priceUpdates.push({ id: found.id, price: o.price_eur });
+    else if (found.price_eur !== o.price_eur || !!found.is_complet !== !!o.is_complet) priceUpdates.push({ id: found.id, price: o.price_eur, is_complet: o.is_complet || false });
   }
   for (const [hash, rec] of existingByHash) {
     if (!scrapedHashes.has(hash) && !rec.is_complet) completIds.push(rec.id);
@@ -57,11 +61,11 @@ async function syncAgency(agencyName, offers, dryRun) {
       price_eur: o.price_eur, month_departure: o.month_departure, date_start: o.date_start, date_end: o.date_end,
       departure_city: o.departure_city, formula_type: o.formula_type || 'essentiel', duration_nights: o.duration_nights,
       hotel_makkah: o.hotel_makkah, hotel_medinah: o.hotel_medinah, source_hash: o.source_hash,
-      status: 'active', is_complet: false, visa_included: true, flights_included: true, scraped_at: new Date().toISOString(),
+      status: 'active', is_complet: o.is_complet || false, visa_included: true, flights_included: true, scraped_at: new Date().toISOString(),
     });
   }
   for (const p of priceUpdates) {
-    await supabaseRpc('PATCH', `omra_offers?id=eq.${p.id}`, { price_eur: p.price, is_complet: false, scraped_at: new Date().toISOString() });
+    await supabaseRpc('PATCH', `omra_offers?id=eq.${p.id}`, { price_eur: p.price, is_complet: p.is_complet, scraped_at: new Date().toISOString() });
   }
   for (const id of completIds) {
     await supabaseRpc('PATCH', `omra_offers?id=eq.${id}`, { is_complet: true });
