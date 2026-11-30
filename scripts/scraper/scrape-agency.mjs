@@ -447,8 +447,12 @@ async function main() {
 
   const all = [];
   for (const agency of AGENCIES) {
-    const offers = await scrapeAgency(page, agency);
-    all.push(...offers);
+    try {
+      const offers = await scrapeAgency(page, agency);
+      all.push(...offers);
+    } catch (e) {
+      console.error(`FATAL agence ${agency.name}: ${e.message.slice(0, 120)}`);
+    }
   }
   await browser.close();
   console.log(JSON.stringify(all, null, 2));

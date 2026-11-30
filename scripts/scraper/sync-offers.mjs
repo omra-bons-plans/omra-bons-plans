@@ -82,7 +82,14 @@ async function main() {
     if (!byAgency.has(o.agency_name)) byAgency.set(o.agency_name, []);
     byAgency.get(o.agency_name).push(o);
   }
-  for (const [agencyName, offers] of byAgency) await syncAgency(agencyName, offers, dryRun);
+  for (const [agencyName, offers] of byAgency) {
+    try {
+      await syncAgency(agencyName, offers, dryRun);
+    } catch (e) {
+      console.error(`[sync] ❌ ${agencyName} échouée: ${e.message.slice(0, 120)}`);
+    }
+  }
+  console.log('[sync] Terminé — chaque agence est traitée isolément, un échec ne bloque pas les autres.');
 }
 
 main().catch(e => { console.error('❌', e.message); process.exit(1); });
