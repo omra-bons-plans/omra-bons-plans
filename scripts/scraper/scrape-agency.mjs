@@ -217,9 +217,64 @@ function parseTawaf(html, url, agency) {
   }];
 }
 
-/* ============================================================
- * CONFIG AGENCES
- * ============================================================ */
+// --- Omra Discount : offres INLINE sur les pages mensuelles (cartes <article class="odsc">) ---
+function parseOmraDiscount(html, url, agency) {
+  const offers = [];
+  const cards = html.split(/<article\s+class="odsc/);
+  for (let i = 1; i < cards.length; i++) {
+    const card = cards[i];
+    const priceM = card.match(/data-prix="(\d+)"/);
+    const dureeM = card.match(/data-duree="(\d+)"/);
+    const titleM = card.match(/odsc-title"><a href="([^"]+)">([^<]+)<\/a>/);
+    if (!priceM || !titleM) continue;
+    const price_eur = parseInt(priceM[1]);
+    const title = cleanText(titleM[2]);
+    const offer_url = new URL(titleM[1], agency.url).href.split('?')[0];
+    const is_complet = /^\s*is-complet/.test(card);
+    const duration_nights = dureeM ? parseInt(dureeM[1]) : null;
+
+    let date_start = null, date_end = null, month = null;
+    const dr = title.match(new RegExp(`du\\s+(\\d{1,2})\\s+au\\s+(\\d{1,2})\\s+${MONTHS}\\s+(\\d{4})`, 'i'));
+    if (dr) {
+      const mn = monthToNum(dr[3]);
+      month = cap(dr[3].toLowerCase().replace(/decembre/g, 'décembre').replace(/fevrier/g, 'février').replace(/aout/g, 'août')) + ' ' + dr[4];
+      if (mn) {
+        date_start = `${dr[4]}-${pad(mn)}-${pad(dr[1])}`;
+        date_end = `${dr[4]}-${pad(mn)}-${pad(dr[2])}`;
+      }
+    } else {
+      const cross = title.match(new RegExp(`du\\s+(\\d{1,2})\\s+${MONTHS}\\s+au\\s+(\\d{1,2})\\s+${MONTHS}\\s+(\\d{4})`, 'i'));
+      if (cross) {
+        const mn1 = monthToNum(cross[2]);
+        const mn2 = monthToNum(cross[4]);
+        if (mn1 && mn2) {
+          const y = parseInt(cross[5]);
+          const startYear = mn2 < mn1 ? y - 1 : y;
+          date_start = `${startYear}-${pad(mn1)}-${pad(cross[1])}`;
+          date_end = `${y}-${pad(mn2)}-${pad(cross[3])}`;
+          month = cap(cross[4].toLowerCase().replace(/decembre/g, 'décembre').replace(/fevrier/g, 'février')) + ' ' + y;
+        }
+      }
+    }
+    if (!date_start) continue;
+
+    // identité complète de l'offre : 2 cartes même date+prix mais hôtels/compagnie différents = 2 offres
+    const hotelsRaw = (card.match(/data-hotels="([^"]*)"/) || [])[1] || '';
+    const airline = (card.match(/data-airline="([^"]*)"/) || [])[1] || '';
+    const hash = crypto.createHash('md5').update(agency.name + '|' + offer_url + '|' + date_start + '|' + price_eur + '|' + hotelsRaw + '|' + airline).digest('hex').slice(0, 12);
+    offers.push({
+      agency_name: agency.name, agency_url: agency.url,
+      offer_title: title, offer_url,
+      price_eur,
+      month_departure: month, departure_city: 'Paris',
+      duration_nights,
+      hotel_makkah: null, hotel_medinah: null,
+      date_start, date_end, is_complet,
+      source_hash: 'scrape_' + hash, formula_type: 'essentiel',
+    });
+  }
+  return offers;
+}
 const AGENCIES = [
   {
     name: 'Omra Pour Tous',
@@ -263,12 +318,43 @@ const AGENCIES = [
     offerUrlPattern: /\/omra-[a-zéû]+-\d{2,}/,
     parseOffers: parseTawaf,
   },
+  {
+    name: 'Omra Discount',
+    url: 'https://www.omradiscount.fr/',
+    inline: true,
+    listingPages: [
+      'https://www.omradiscount.fr/omra-decembre',
+      'https://www.omradiscount.fr/omra-janvier',
+      'https://www.omradiscount.fr/omra-fevrier',
+      'https://www.omradiscount.fr/omra-mars',
+      'https://www.omradiscount.fr/omra-ramadan',
+    ],
+    parseOffers: parseOmraDiscount,
+  },
 ];
 
 /* ============================================================
  * ORCHESTRATION
  * ============================================================ */
 async function scrapeAgency(page, agency) {
+  // mode INLINE : les offres sont directement sur les pages de listing (pas de page détail)
+  if (agency.inline) {
+    const offers = [];
+    for (const listingUrl of agency.listingPages) {
+      try {
+        await page.goto(listingUrl, { waitUntil: 'domcontentloaded', timeout: 40000 });
+        await new Promise(r => setTimeout(r, 1200));
+        const html = await page.content();
+        const result = agency.parseOffers(html, listingUrl, agency);
+        offers.push(...result);
+        console.error(`[${agency.name}] ${listingUrl}: ${result.length} offres`);
+      } catch (e) {
+        console.error(`  listing échec ${listingUrl}: ${e.message.slice(0, 70)}`);
+      }
+    }
+    return offers;
+  }
+
   const offerUrls = new Set();
   for (const listingUrl of agency.listingPages) {
     try {

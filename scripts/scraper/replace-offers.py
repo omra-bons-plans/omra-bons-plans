@@ -78,7 +78,7 @@ for o in offers:
         "hotel_medinah": o.get("hotel_medinah"),
         "source_hash": o["source_hash"],
         "status": "active",
-        "is_complet": False,
+        "is_complet": bool(o.get("is_complet", False)),
         "visa_included": True,
         "flights_included": True,
         "scraped_at": datetime.now(timezone.utc).isoformat(),
