@@ -11,6 +11,10 @@ import parseHajjomra from './parsers/hajjomra.js';
 import parseHaramain from './parsers/haramain.js';
 import parseSabile from './parsers/sabile.js';
 import parseAlmaqam from './parsers/almaqam.js';
+import parseAlhayat from './parsers/alhayat.js';
+import parseLabbayk from './parsers/labbayk.js';
+import parseOmragate from './parsers/omragate.js';
+import parseOmraSounnah from './parsers/omrasounnah.js';
 
 const MONTHS = '(janvier|fevrier|février|mars|avril|mai|juin|juillet|aout|août|septembre|octobre|novembre|decembre|décembre|ramadan)';
 const CITIES = '(Paris|Lyon|Marseille|Bruxelles|Genève|Toulouse|Nice|Bordeaux)';
@@ -447,6 +451,39 @@ const AGENCIES = [
     ],
     parseOffers: parseAlmaqam,
   },
+  {
+    name: 'Omra Gate',
+    url: 'https://omragate.fr/',
+    listingPages: ['https://omragate.fr/departs'],
+    offerUrlPattern: /\/departs\/[a-zéû]+-\d{4}/,
+    parseOffers: parseOmragate,
+  },
+  {
+    name: 'Labbayk Voyages',
+    url: 'https://www.labbayk.fr/',
+    // SPA React : les liens /voyage/ n'apparaissent qu'après hydratation (~2,6 s).
+    waitMs: 3500,
+    listingPages: ['https://www.labbayk.fr/explore'],
+    offerUrlPattern: /\/voyage\//,
+    parseOffers: parseLabbayk,
+  },
+  {
+    name: 'Al Hayat Voyages',
+    url: 'https://www.alhayat-voyages.com/',
+    listingPages: [
+      'https://www.alhayat-voyages.com/omra/',
+      'https://www.alhayat-voyages.com/',
+    ],
+    offerUrlPattern: /\/tour\//,
+    parseOffers: parseAlhayat,
+  },
+  {
+    name: 'Omra Sounnah',
+    url: 'https://www.omrasounnah.com/',
+    inline: true,
+    listingPages: ['https://www.omrasounnah.com/omra/'],
+    parseOffers: parseOmraSounnah,
+  },
 ];
 
 /* ============================================================
@@ -474,8 +511,9 @@ async function scrapeAgency(page, agency) {
   const offerUrls = new Set();
   for (const listingUrl of agency.listingPages) {
     try {
-      await page.goto(listingUrl, { waitUntil: 'domcontentloaded', timeout: 40000 });
-      await new Promise(r => setTimeout(r, 1200));
+      // networkidle2 + waitMs : nécessaire pour les SPA (liens rendus côté client).
+      await page.goto(listingUrl, { waitUntil: 'networkidle2', timeout: 45000 });
+      await new Promise(r => setTimeout(r, agency.waitMs || 2500));
       const links = await page.$$eval('a[href]', els => els.map(e => e.href));
       for (const l of links) if (agency.offerUrlPattern.test(l)) offerUrls.add(l.split('#')[0].split('?')[0]);
     } catch (e) {
