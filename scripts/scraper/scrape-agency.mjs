@@ -6,6 +6,11 @@
  */
 import puppeteer from 'puppeteer';
 import crypto from 'crypto';
+import parseAlsirate from './parsers/alsirate.js';
+import parseHajjomra from './parsers/hajjomra.js';
+import parseHaramain from './parsers/haramain.js';
+import parseSabile from './parsers/sabile.js';
+import parseAlmaqam from './parsers/almaqam.js';
 
 const MONTHS = '(janvier|fevrier|février|mars|avril|mai|juin|juillet|aout|août|septembre|octobre|novembre|decembre|décembre|ramadan)';
 const CITIES = '(Paris|Lyon|Marseille|Bruxelles|Genève|Toulouse|Nice|Bordeaux)';
@@ -381,6 +386,67 @@ const AGENCIES = [
     ],
     parseOffers: parseMedinVoyages,
   },
+  {
+    name: 'Alsirate Voyage',
+    url: 'https://www.alsiratevoyage.com/',
+    inline: true,
+    listingPages: [
+      'https://www.alsiratevoyage.com/omra-decembre/',
+      'https://www.alsiratevoyage.com/omra-janvier/',
+      'https://www.alsiratevoyage.com/omra-debut-ramadan/',
+      'https://www.alsiratevoyage.com/omra-milieu-ramadan/',
+      'https://www.alsiratevoyage.com/omra-fin-ramadan/',
+      'https://www.alsiratevoyage.com/omra-ramadan-mois-complet/',
+      'https://www.alsiratevoyage.com/omra-ramadan-depart-bruxelles/',
+      'https://www.alsiratevoyage.com/omra-ramadan/',
+    ],
+    parseOffers: parseAlsirate,
+  },
+  {
+    name: 'Hajj Omra',
+    url: 'https://www.hajjomra.com/',
+    inline: true,
+    waitMs: 6000,
+    listingPages: ['https://www.hajjomra.com/page/omra'],
+    parseOffers: parseHajjomra,
+  },
+  {
+    name: 'Haramain Voyages',
+    url: 'https://www.haramainvoyages.com/',
+    listingPages: [
+      'https://www.haramainvoyages.com/',
+      'https://www.haramainvoyages.com/omra',
+      'https://www.haramainvoyages.com/nos-omra-ramadan/',
+    ],
+    offerUrlPattern: /\/tour\/omra-/,
+    parseOffers: parseHaramain,
+  },
+  {
+    name: 'Sabile Voyages',
+    url: 'https://sabilevoyages.com/',
+    inline: true,
+    listingPages: [
+      'https://sabilevoyages.com/omra-decembre/',
+      'https://sabilevoyages.com/omra-janvier/',
+      'https://sabilevoyages.com/omra-ramadan-2027/',
+      'https://sabilevoyages.com/omra-paris/',
+      'https://sabilevoyages.com/omra-lyon/',
+      'https://sabilevoyages.com/omra-casablanca/',
+    ],
+    parseOffers: parseSabile,
+  },
+  {
+    name: 'Al Maqam Voyages',
+    url: 'https://almaqamvoyages.com/',
+    inline: true,
+    listingPages: [
+      'https://almaqamvoyages.com/omra-decembre/',
+      'https://almaqamvoyages.com/omra-janvier/',
+      'https://almaqamvoyages.com/omra-novembre/',
+      'https://almaqamvoyages.com/omra-ramadan/',
+    ],
+    parseOffers: parseAlmaqam,
+  },
 ];
 
 /* ============================================================
@@ -392,8 +458,8 @@ async function scrapeAgency(page, agency) {
     const offers = [];
     for (const listingUrl of agency.listingPages) {
       try {
-        await page.goto(listingUrl, { waitUntil: 'domcontentloaded', timeout: 40000 });
-        await new Promise(r => setTimeout(r, 1200));
+        await page.goto(listingUrl, { waitUntil: 'networkidle2', timeout: 45000 });
+        await new Promise(r => setTimeout(r, agency.waitMs || 1500));
         const html = await page.content();
         const result = agency.parseOffers(html, listingUrl, agency);
         offers.push(...result);
