@@ -275,6 +275,42 @@ function parseOmraDiscount(html, url, agency) {
   }
   return offers;
 }
+// --- Medin Voyages : offres INLINE (Elementor), « Départ DD Mois AAAA » + « Chambre quadruple X€/pers » ---
+function parseMedinVoyages(html, url, agency) {
+  const offers = [];
+  const blocks = html.split(/Départ\s+(\d{2}\s+[A-Za-zéû]+\s+\d{4})/);
+  for (let i = 1; i + 1 < blocks.length; i += 2) {
+    const dateStr = blocks[i];
+    const content = blocks[i + 1];
+    const dm = dateStr.match(/(\d{2})\s+([A-Za-zéû]+)\s+(\d{4})/);
+    if (!dm) continue;
+    const mn = monthToNum(dm[2]);
+    if (!mn) continue;
+    const date_start = `${dm[3]}-${pad(mn)}-${dm[1]}`;
+    // 1er « X€/pers » = prix quadruple (minimum)
+    const priceM = content.match(/(\d[\d\s\u00a0]*)\s*€\s*\/\s*pers/);
+    if (!priceM) continue;
+    const price_eur = parseInt(priceM[1].replace(/[\s\u00a0]/g, ''));
+    const nightsM = content.match(/(\d+)\s*nuits/);
+    const duration_nights = nightsM ? parseInt(nightsM[1]) : null;
+    const is_complet = /complet/i.test(content);
+    const mnStr = dm[2].toLowerCase().replace(/decembre/g, 'décembre').replace(/fevrier/g, 'février').replace(/aout/g, 'août');
+    const month = cap(mnStr) + ' ' + dm[3];
+    const hash = crypto.createHash('md5').update(agency.name + '|' + url + '|' + date_start + '|' + price_eur).digest('hex').slice(0, 12);
+    offers.push({
+      agency_name: agency.name, agency_url: agency.url,
+      offer_title: `Omra ${dm[2]} ${dm[3]}`, offer_url: url,
+      price_eur,
+      month_departure: month, departure_city: 'Paris',
+      duration_nights,
+      hotel_makkah: null, hotel_medinah: null,
+      date_start, date_end: null, is_complet,
+      source_hash: 'scrape_' + hash, formula_type: 'essentiel',
+    });
+  }
+  return offers;
+}
+
 const AGENCIES = [
   {
     name: 'Omra Pour Tous',
@@ -330,6 +366,20 @@ const AGENCIES = [
       'https://www.omradiscount.fr/omra-ramadan',
     ],
     parseOffers: parseOmraDiscount,
+  },
+  {
+    name: 'Medin Voyages',
+    url: 'https://medinvoyages.com/',
+    inline: true,
+    listingPages: [
+      'https://medinvoyages.com/omras/omra-decembre/',
+      'https://medinvoyages.com/omras/omra-janvier/',
+      'https://medinvoyages.com/omras/omra-novembre/',
+      'https://medinvoyages.com/omras/omra-octobre/',
+      'https://medinvoyages.com/omras/omra-ramadan/',
+      'https://medinvoyages.com/omras/omra-septembre-2026/',
+    ],
+    parseOffers: parseMedinVoyages,
   },
 ];
 
