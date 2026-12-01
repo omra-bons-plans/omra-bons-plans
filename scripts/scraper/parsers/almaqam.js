@@ -72,6 +72,14 @@ function cleanHotel(s) {
     .replace(/\s*\(\d+\s*m\)/g, '')
     .trim();
 }
+
+/** Compagnie aérienne déduite du nom de fichier d'un logo image
+ *  (ex. « oneworld-alliance-royal-jordanian-logo-123x45.webp » → « Royal Jordanian »). */
+function airlineFromLogo(html) {
+  const m = (html || '').match(/(royal[- ]?jordanian|saudia|qatar|emirates|turkish|tunisair|flynas|transavia|egyptair)[^."]*(?:\.png|\.jpg|\.webp|\.svg)/i);
+  if (!m) return null;
+  return m[1].replace(/[-_]/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+}
 function priceNear(html, keyword) {
   const i = html.indexOf(keyword);
   if (i < 0) return null;
@@ -164,6 +172,9 @@ function parse(html, url, agency) {
     const hotel_medinah = medM ? cleanHotel(medM[1]) : null;
     const hotel_makkah = makM ? cleanHotel(makM[1]) : null;
 
+    // Compagnie : logo image dans le bloc-offre, sinon logo de la page.
+    const airline = airlineFromLogo(seg) || airlineFromLogo(html);
+
     const cityM = segText.match(/départ\s+(?:depuis|de)\s+(Paris|Lyon|Marseille|Bruxelles|Toulouse|Nice|Bordeaux)/i);
     const departure_city = cityM ? cap(cityM[1]) : 'Paris';
 
@@ -184,6 +195,7 @@ function parse(html, url, agency) {
       duration_nights,
       hotel_makkah,
       hotel_medinah,
+      airline,
       date_start: dr.date_start,
       date_end: dr.date_end,
       is_complet,

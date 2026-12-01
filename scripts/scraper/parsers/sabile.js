@@ -1,20 +1,30 @@
 import crypto from 'node:crypto';
 
 /**
- * Parseur Sabile Voyages (https://sabilevoyages.com).
- * Offres INLINE sur les pages mensuelles/villes.
- * Chaque carte = <div class="col-inner box-shadow-2"> contenant, dans l'ordre :
- *   <h1>Titre</h1> + « Du X au Y Mois » (ou « Du DD/MM au DD/MM ») + « Départ de <ville> »
- *   « À partir de <strong>X€</strong> »
- *   <a href="/tour/…">choisir ma formule</a>  (ou bouton « Complet » = offert complet)
+ * Parseur Sabile Voyages (https://sabilevoyages.com) — MODE DÉTAIL.
+ * Une fiche = une page /tour/<slug> (plugin Tourmaster). Structure clé :
+ *   - <h1 class="tourmaster-single-header-title">Titre | (Départ Ville)</h1>
+ *   - JSON-LD Product : "price":"2190" (prix minimum, chambre quadruple)
+ *   - <input name="tour-date" value="2027-02-25"> (date de départ ISO)
+ *   - « Dates du séjour : Du 25 Février au 10 Mars 2027 »
+ *   - « tourmaster-tour-info-departure-location … Paris CDG » (ville)
+ *   - HÔTEL MEDINE : <strong>X (N nuits)</strong>
+ *   - HÔTEL MAKKAH : <strong>Y (N nuits) &#8211; …</strong>
+ * La compagnie est ABSENTE (texte générique) → airline = null.
+ *
+ * Signature : export default function parse(html, url, agency) -> offre[]
  */
-
 const MONTHS = '(janvier|fevrier|février|mars|avril|mai|juin|juillet|aout|août|septembre|octobre|novembre|decembre|décembre|ramadan)';
 const MONTH_NUM = { janvier: 1, fevrier: 2, février: 2, mars: 3, avril: 4, mai: 5, juin: 6, juillet: 7, aout: 8, août: 8, septembre: 9, octobre: 10, novembre: 11, decembre: 12, décembre: 12 };
-const NUM_MONTH = { 1: 'Janvier', 2: 'Février', 3: 'Mars', 4: 'Avril', 5: 'Mai', 6: 'Juin', 7: 'Juillet', 8: 'Août', 9: 'Septembre', 10: 'Octobre', 11: 'Novembre', 12: 'Décembre' };
+const CITIES = '(Paris|Lyon|Marseille|Bruxelles|Genève|Geneve|Toulouse|Nice|Bordeaux|Casablanca)';
 
 function cleanText(s) {
-  return (s || '').replace(/\s+/g, ' ').replace(/&nbsp;/g, ' ').replace(/&rsquo;/g, "'").trim();
+  return (s || '')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&rsquo;|&#8217;/g, "'")
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
 }
 function cap(s) { return s ? s[0].toUpperCase() + s.slice(1) : s; }
 function monthToNum(m) { return MONTH_NUM[(m || '').toLowerCase()] || null; }
@@ -22,121 +32,129 @@ function pad(n) { return String(n).padStart(2, '0'); }
 function normMonth(m) {
   return (m || '').toLowerCase().replace(/decembre/g, 'décembre').replace(/fevrier/g, 'février').replace(/aout/g, 'août');
 }
-function priceNear(html, keyword) {
-  const i = html.indexOf(keyword);
-  if (i < 0) return null;
-  const win = html.slice(i, i + 160).replace(/<[^>]+>/g, ' ');
-  const m = win.match(/(\d[\d\s\u00a0]{1,8})\s*€/);
-  return m ? parseInt(m[1].replace(/[\s\u00a0]/g, '')) : null;
-}
-function durationFromDates(a, b) {
-  if (!a || !b) return null;
-  return Math.max(1, Math.round((Date.parse(b) - Date.parse(a)) / 86400000));
+
+/** Nettoie un nom d'hôtel : « (N nuits) », &#8211;, &nbsp;, espaces multiples. */
+function cleanHotel(s) {
+  return (s || '')
+    .replace(/&#8211;|\u2013|\u2014|&ndash;/g, ' ')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/\s*\(\d+\s*nuits?\)/gi, '')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
 }
 
-/** Année dans un slug : « …-2026-… » ou « …-2027/ » ou « …/2026 ». */
-function extractYear(s) {
-  const m = (s || '').match(/(?:-|\/)(20\d{2})(?:-|\/|$)/);
-  return m ? parseInt(m[1]) : null;
+function durationFromDates(a, b) {
+  if (!a || !b) return null;
+  const n = Math.round((Date.parse(b) - Date.parse(a)) / 86400000);
+  return n > 0 ? n : null;
+}
+
+/** « Du 25 Février au 10 Mars 2027 » / « Du 17 au 26 Décembre 2026 » → {date_start, date_end, month}. */
+function parseDateRange(text) {
+  const t = cleanText(text);
+  // à cheval sur 2 mois : « Du 25 Février au 10 Mars 2027 »
+  let m = t.match(new RegExp(`Du\\s+(\\d{1,2})\\s+${MONTHS}\\s+au\\s+(\\d{1,2})\\s+${MONTHS}\\s+(\\d{4})`, 'i'));
+  if (m) {
+    const mn1 = monthToNum(m[2]);
+    const mn2 = monthToNum(m[4]);
+    if (mn1 && mn2) {
+      const y = parseInt(m[5], 10);
+      const startYear = mn2 < mn1 ? y - 1 : y;
+      return {
+        date_start: `${startYear}-${pad(mn1)}-${pad(m[1])}`,
+        date_end: `${y}-${pad(mn2)}-${pad(m[3])}`,
+        month: cap(normMonth(m[2])) + ' ' + startYear,
+      };
+    }
+  }
+  // même mois : « Du 17 au 26 Décembre 2026 »
+  m = t.match(new RegExp(`Du\\s+(\\d{1,2})\\s+au\\s+(\\d{1,2})\\s+${MONTHS}\\s+(\\d{4})`, 'i'));
+  if (m) {
+    const mn = monthToNum(m[3]);
+    if (mn) {
+      return {
+        date_start: `${m[4]}-${pad(mn)}-${pad(m[1])}`,
+        date_end: `${m[4]}-${pad(mn)}-${pad(m[2])}`,
+        month: cap(normMonth(m[3])) + ' ' + m[4],
+      };
+    }
+  }
+  return null;
+}
+
+/** Ville de départ depuis « tourmaster-tour-info-departure-location … Paris CDG », sinon le titre « (Départ …) ». */
+function extractCity(html, title) {
+  const depM = html.match(/tourmaster-tour-info-departure-location[\s\S]{0,150}?<\/i>\s*([^<]+)/i);
+  const raw = depM ? cleanText(depM[1]) : null;
+  const src = raw || title;
+  const cm = (src || '').match(new RegExp(CITIES, 'i'));
+  if (cm) return cap(cm[1]);
+  if (raw) return cap(raw.split(/\s+/)[0].toLowerCase());
+  return 'Paris';
 }
 
 export default function parse(html, url, agency) {
-  const offers = [];
-  const cards = html.split('col-inner box-shadow-2').slice(1);
-  const now = new Date();
+  // Titre : h1 de la fiche, sinon <title> (sans le suffixe « - Sabile voyages »)
+  const h1 = (html.match(/<h1[^>]*tourmaster-single-header-title[^>]*>([\s\S]*?)<\/h1>/i) || [])[1];
+  const title = h1
+    ? cleanText(h1)
+    : cleanText((html.match(/<title>([^<]*)<\/title>/i) || [])[1] || '').split(/\s+[-|]\s+/)[0] || null;
 
-  for (const card of cards) {
-    // Titre = premier <h1> de la carte
-    const h1 = card.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i);
-    const title = h1 ? cleanText(h1[1].replace(/<[^>]+>/g, ' ')) : null;
-
-    // Prix minimum (chambre quadruple) = « À partir de <strong>X€</strong> »
-    const priceM = card.match(/<strong>\s*([\d\s\u00a0]+)\s*€\s*<\/strong>/i);
-    if (!priceM) continue; // carte placeholder / vide → ignorer
-    const price_eur = parseInt(priceM[1].replace(/[\s\u00a0]/g, ''));
-
-    // Lien détail (ou bouton « Complet » sans lien)
-    const linkM = card.match(/href="(\/tour\/[^"]+)"/i);
-    const is_complet = !linkM && /<span>\s*Complet\s*<\/span>/i.test(card);
-    let offer_url = linkM ? linkM[1] : url;
-    try { offer_url = new URL(offer_url, agency.url).href.split('#')[0].split('?')[0]; } catch (e) { /* garde tel quel */ }
-
-    // Ville de départ (jamais null, défaut Paris)
-    const depM = card.match(/Départ de\s*([^<\n]+)/i);
-    let departure_city = depM ? cleanText(depM[1]).split(/\s+/)[0] : null;
-    if (departure_city) departure_city = cap(departure_city.toLowerCase());
-    if (!departure_city) departure_city = 'Paris';
-
-    // Année : slug de l'offre, sinon slug de la page, sinon déduite du mois vs aujourd'hui
-    let year = extractYear(offer_url) || extractYear(url);
-
-    let date_start = null, date_end = null, month = null;
-
-    // Format 1 : « Du 17 au 26 Décembre » (jours + nom de mois)
-    const drName = card.match(new RegExp('Du\\s+(\\d{1,2})\\s+au\\s+(\\d{1,2})\\s+' + MONTHS, 'i'));
-    if (drName) {
-      const mn = monthToNum(drName[3]);
-      if (!year) {
-        const cm = now.getMonth() + 1;
-        year = mn < cm ? now.getFullYear() + 1 : now.getFullYear();
-      }
-      month = cap(normMonth(drName[3])) + ' ' + year;
-      if (mn) {
-        date_start = `${year}-${pad(mn)}-${pad(drName[1])}`;
-        date_end = `${year}-${pad(mn)}-${pad(drName[2])}`;
-      }
-    } else {
-      // Format 2 : « Du 22/12 au 01/01 » (jours/mois numériques, possible chevauchement d'année)
-      const drNum = card.match(/Du\s+(\d{1,2})\/(\d{1,2})\s+au\s+(\d{1,2})\/(\d{1,2})/i);
-      if (drNum) {
-        const sm = parseInt(drNum[2]), em = parseInt(drNum[4]);
-        if (!year) {
-          const cm = now.getMonth() + 1;
-          year = sm < cm ? now.getFullYear() + 1 : now.getFullYear();
-        }
-        month = (NUM_MONTH[sm] || cap(normMonth(drNum[2]))) + ' ' + year;
-        date_start = `${year}-${pad(sm)}-${pad(drNum[1])}`;
-        // mois de fin < mois de début → chevauchement d'année (ex. 22/12 → 01/01)
-        const endYear = em < sm ? year + 1 : year;
-        date_end = `${endYear}-${pad(em)}-${pad(drNum[3])}`;
-      } else {
-        // Pas de date précise (ex. /omra-janvier/ : « Omra Janvier » seul) → mois depuis titre/slug
-        const mTitle = title ? title.match(new RegExp(MONTHS, 'i')) : null;
-        const mSlug = offer_url.match(new RegExp(MONTHS, 'i')) || url.match(new RegExp(MONTHS, 'i'));
-        const mName = (mTitle && mTitle[1]) || (mSlug && mSlug[1]);
-        if (mName && monthToNum(mName)) {
-          const mn = monthToNum(mName);
-          if (!year) {
-            const cm = now.getMonth() + 1;
-            year = mn < cm ? now.getFullYear() + 1 : now.getFullYear();
-          }
-          month = cap(normMonth(mName)) + ' ' + year;
-        }
-      }
-    }
-
-    const identifiant = linkM ? linkM[1] : url;
-    const hash = crypto.createHash('md5')
-      .update(agency.name + '|' + identifiant + '|' + (date_start || '') + '|' + price_eur)
-      .digest('hex').slice(0, 12);
-
-    offers.push({
-      agency_name: agency.name,
-      agency_url: agency.url,
-      offer_title: title,
-      offer_url,
-      price_eur,
-      month_departure: month,
-      departure_city,
-      duration_nights: durationFromDates(date_start, date_end),
-      hotel_makkah: null,
-      hotel_medinah: null,
-      date_start,
-      date_end,
-      is_complet,
-      source_hash: 'scrape_' + hash,
-      formula_type: 'essentiel',
-    });
+  // Prix : JSON-LD Product "price":"2190" (chambre quadruple), sinon « €2,190 »
+  let price_eur = null;
+  const priceJson = (html.match(/"price"\s*:\s*"(\d+)"/i) || [])[1];
+  if (priceJson) price_eur = parseInt(priceJson, 10);
+  if (!price_eur) {
+    const pm = html.match(/tourmaster-tail">€([\d\s.,]+)</i);
+    if (pm) price_eur = parseInt(pm[1].replace(/[^\d]/g, ''), 10);
   }
-  return offers;
+
+  // Date de départ : <input name="tour-date" value="YYYY-MM-DD"> (ISO), sinon « Dates du séjour »
+  let date_start = (html.match(/name="tour-date"\s+value="(\d{4}-\d{2}-\d{2})"/i) || [])[1] || null;
+  let date_end = null;
+  let month = null;
+
+  const rangeM = html.match(/Dates du séjour\s*:\s*(Du\s+\d{1,2}\s+[A-Za-zÀ-ÿûéèê]+\s+au\s+[^<]+)/i);
+  const dr = rangeM ? parseDateRange(rangeM[1]) : null;
+  if (dr) {
+    if (!date_start) date_start = dr.date_start;
+    date_end = dr.date_end;
+    month = dr.month;
+  }
+  // Fallback : « tourmaster-tour-booking-date-display » > 25/02/2027
+  if (!date_start) {
+    const bd = html.match(/tourmaster-tour-booking-date-display"?\s*>\s*(\d{2})\/(\d{2})\/(\d{4})/i);
+    if (bd) date_start = `${bd[3]}-${bd[2]}-${bd[1]}`;
+  }
+
+  const departure_city = extractCity(html, title);
+
+  // Hôtels (la compagnie est absente → airline = null)
+  const medM = html.match(/H[ÔO]TEL\s+MEDINE\s*:\s*<strong>([^<(]+)/i);
+  const makM = html.match(/H[ÔO]TEL\s+MAKKAH\s*:\s*<strong>([^<(]+)/i);
+  const hotel_medinah = medM ? cleanHotel(medM[1]) : null;
+  const hotel_makkah = makM ? cleanHotel(makM[1]) : null;
+
+  const hash = crypto.createHash('md5')
+    .update(agency.name + '|' + url + '|' + (date_start || '') + '|' + (price_eur || 0))
+    .digest('hex').slice(0, 12);
+
+  return [{
+    agency_name: agency.name,
+    agency_url: agency.url,
+    offer_title: title,
+    offer_url: url,
+    price_eur,
+    month_departure: month,
+    departure_city,
+    duration_nights: durationFromDates(date_start, date_end),
+    hotel_makkah,
+    hotel_medinah,
+    airline: null,
+    date_start,
+    date_end,
+    source_hash: 'scrape_' + hash,
+    formula_type: 'essentiel',
+  }];
 }

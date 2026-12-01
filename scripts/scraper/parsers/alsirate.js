@@ -1,24 +1,19 @@
 #!/usr/bin/env node
 /**
  * Parseur Alsirate Voyage — https://www.alsiratevoyage.com
- * Offres INLINE sur les pages mensuelles (/omra-decembre/, /omra-janvier/,
- * /omra-debut-ramadan/, /omra-milieu-ramadan/, /omra-fin-ramadan/, /omra-ramadan/…).
+ * Fiche DÉTAIL : une offre par page (ex. /omra-ramadan-2027-depart-paris-cdg-du-10-au-19-fevrier/).
  *
- * Deux gabarits de cartes (un seul par page, détecté automatiquement) :
+ * Extraits :
+ *  - airline     : <h3 class="elementor-image-box-title">Saudia Airlines</h3> (ou « Royal Jordanian »),
+ *                  identifié comme le titre image-box SANS « : » (les titres « Départ : … »,
+ *                  « Retour : … », « Médine : … », « La Mecque : … », « bagage … » sont ignorés).
+ *  - hotel_makkah  : « Hôtel à la Mecque : X » / « Hotel Makkah: X »
+ *  - hotel_medinah : « Hôtel Médine : X » / « Hôtel Medine: X »
+ *  - date_start/end: « du X au Y Mois AAAA » (via parseDateStr).
+ *  - price_eur   : « à partir de X € ».
  *
- *  A) « image-box » (page /omra-ramadan/) :
- *     <h3 class="elementor-image-box-title"><a href="URL">Du 5 au 14 Février 2027</a></h3>
- *     <p class="elementor-image-box-description">à partir de 1 549 €</p>
- *     (+ overlay <span class="elementor-icon-list-text">Départ: Paris CDG</span>)
- *
- *  B) « heading + bouton » (autres pages) : une carte = 1 date (span .elementor-icon-list-text
- *     « DU 10 AU 19 Décembre 2026 »), 1 prix (h2/h4 « 1399€ » ou « 1 549 € »), 1 bouton
- *     (« Voir le programme » ou « Réservez votre omra ») dont le href = page détail.
- *     Ordre : prix < date < bouton (décembre/janvier) ou date < … < prix < bouton (ramadan*).
- *     → on associe à chaque bouton la dernière date et le dernier prix qui le précèdent.
- *
- * Le prix est le prix MINIMUM (mention « à partir de »).
- * Signature : parse(html, url, agency) → tableau d'objets offre.
+ * Signature : parse(html, url, agency) → tableau d'objets offre (1 élément).
+ * Hash md5 stable : md5(agency.name|offer_url|date_start|price_eur).slice(0,12).
  */
 import crypto from 'node:crypto';
 
@@ -30,7 +25,6 @@ const MONTH_NUM = {
   novembre: 11, nov: 11, décembre: 12, decembre: 12, déc: 12, dec: 12, janv: 1,
 };
 const MONTH_FULL = [null, 'Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'];
-const CITIES = '(Paris|Lyon|Marseille|Bruxelles|Genève|Geneve|Toulouse|Nice|Bordeaux)';
 
 function cleanText(s) {
   return (s || '')
@@ -41,13 +35,6 @@ function cleanText(s) {
 function cap(s) { return s ? s[0].toUpperCase() + s.slice(1) : s; }
 function monthToNum(m) { return MONTH_NUM[(m || '').toLowerCase()] || null; }
 function pad(n) { return String(n).padStart(2, '0'); }
-function priceNear(html, keyword) {
-  const i = html.indexOf(keyword);
-  if (i < 0) return null;
-  const w = html.slice(i, i + 160).replace(/<[^>]+>/g, ' ');
-  const m = w.match(/(\d[\d\s\u00a0]{1,8})\s*€/);
-  return m ? parseInt(m[1].replace(/[\s\u00a0]/g, '')) : null;
-}
 function durationFromDates(a, b) {
   if (!a || !b) return null;
   const d1 = new Date(a), d2 = new Date(b);
@@ -73,7 +60,7 @@ function dayN(d) { return (d || '').toLowerCase() === '1er' ? 1 : parseInt(d, 10
 /**
  * Parse une chaîne de date nettoyée :
  *  - même mois   : « DU 10 AU 19 Décembre 2026 », « Du 1er au 13 mars 2027 »
- *  - à cheval    : « DU 23 DEC AU 02 Janvier 2027 », « Du 22 Fév au 03 Mars 2027 », « DU 22 FÉVRIER AU 3 MARS »
+ *  - à cheval    : « DU 23 DEC AU 02 Janvier 2027 », « Du 22 Fév au 03 Mars 2027 »
  * Renvoie { date_start, date_end, month_departure, title } ou null.
  */
 function parseDateStr(s) {
@@ -114,129 +101,148 @@ function parseDateStr(s) {
   return null;
 }
 
-/** « Paris CDG » → « Paris », « Bruxelles » → « Bruxelles », sinon « Paris ». */
-function cityFrom(s) {
-  const t = cleanText(s);
-  const cm = t.match(CITIES);
-  return cm ? cap(cm[1].toLowerCase().replace('geneve', 'Genève')) : 'Paris';
+/** Nettoie un nom d'hôtel : retire « ou équivalent / ou similaire » et la ponctuation finale. */
+function cleanHotel(s) {
+  return cleanText(s)
+    .replace(/\s*(?:ou\s+équivalents?|ou\s+similaires?)\b.*$/i, '')
+    .replace(/[.\s]+$/, '')
+    .trim();
 }
 
-function buildOffer(agency, d, price_eur, offer_url, departure_city, is_complet) {
+/**
+ * Compagnie aérienne : premier <h3 class="elementor-image-box-title"> sans « : »
+ * (« Départ : … », « Retour: … », « Médine : … », « La Mecque : … », « bagage … » sont ignorés).
+ * Fallback : meta description « … avec Royal Jordanian. … ».
+ */
+function extractAirline(html) {
+  const re = /<h3\s+class="elementor-image-box-title"[^>]*>([^<]+)<\/h3>/gi;
+  let m;
+  while ((m = re.exec(html)) !== null) {
+    const t = cleanText(m[1]);
+    if (!t || t.includes(':')) continue;
+    return t;
+  }
+  const dm = html.match(/<meta[^>]+(?:property|name)="(?:og:)?description"[^>]+content="([^"]*)"/i)
+    || html.match(/<meta[^>]+content="([^"]*)"[^>]+(?:property|name)="(?:og:)?description"/i);
+  if (dm) {
+    const am = dm[1].match(/avec\s+(?:la\s+|les\s+)?([A-ZÀ-ÿ][A-Za-zÀ-ÿ]*(?:\s+[A-Za-zÀ-ÿ]+)*)/i);
+    if (am) return cleanText(am[1]);
+  }
+  return null;
+}
+
+/** Hôtel (makkah / medinah) : « Hôtel … Mecque/Makkah : X » ou « Hôtel … Médine/Medine : X ». */
+function extractHotel(html, kind) {
+  const patterns = kind === 'makkah'
+    ? [
+        /[Hh](?:ôtel|otel)\s+(?:à\s+)?(?:la\s+)?Mecque\s*:\s*([^<(\r\n]+)/i,
+        /[Hh](?:ôtel|otel)\s+Makkah\s*:\s*([^<(\r\n]+)/i,
+      ]
+    : [
+        /[Hh](?:ôtel|otel)\s+(?:à\s+)?(?:la\s+)?Médine\s*:\s*([^<(\r\n]+)/i,
+        /[Hh](?:ôtel|otel)\s+Medine\s*:\s*([^<(\r\n]+)/i,
+      ];
+  for (const re of patterns) {
+    const m = html.match(re);
+    if (m) return cleanHotel(m[1]);
+  }
+  return null;
+}
+
+/**
+ * « du X au Y Mois AAAA » (ou à cheval sur 2 mois) → parseDateStr.
+ * Priorité : date AVEC année dans le texte de la page (titre/meta peuvent être périmés
+ * sans année) ; sinon déduite de l'URL canonique (…-du-<jj>-au-<jj>-<mois>/ + année).
+ */
+function extractDate(html, url) {
+  const text = cleanText(html);
+  // même mois avec année : du 10 au 19 février 2027
+  let m = text.match(/du\s+(1er|\d{1,2})\s+au\s+(1er|\d{1,2})\s+([a-zà-ÿûéèê]+)\s+(20\d{2})/i);
+  if (m) return parseDateStr(`du ${m[1]} au ${m[2]} ${m[3]} ${m[4]}`);
+  // à cheval avec année : du 23 décembre au 01 janvier 2027
+  m = text.match(/du\s+(1er|\d{1,2})\s+([a-zà-ÿûéèê]+)\s+au\s+(1er|\d{1,2})\s+([a-zà-ÿûéèê]+)\s+(20\d{2})/i);
+  if (m) return parseDateStr(`du ${m[1]} ${m[2]} au ${m[3]} ${m[4]} ${m[5]}`);
+  // URL canonique : …/omra-<…>-<annee>-…-du-<jj>-au-<jj>-<mois>/
+  const y = (url || '').match(/(20\d{2})/);
+  const du = (url || '').match(/-du-(\d{1,2})-au-(\d{1,2})-([a-zéû]+)/i);
+  if (y && du) {
+    const endMonth = du[3];
+    const sm = (url || '').match(/omra-([a-zéû]+)-20\d{2}/i);
+    const startMonth = sm && monthToNum(sm[1]) ? sm[1] : null;
+    if (startMonth && monthToNum(startMonth) !== monthToNum(endMonth)) {
+      const d = parseDateStr(`du ${du[1]} ${startMonth} au ${du[2]} ${endMonth} ${y[1]}`);
+      if (d) return d;
+    }
+    return parseDateStr(`du ${du[1]} au ${du[2]} ${endMonth} ${y[1]}`);
+  }
+  return null;
+}
+
+/** « à partir de » → premier « X € » qui suit. */
+function extractPrice(html) {
+  const re = /[Pp]artir\s+de/gi;
+  let m;
+  while ((m = re.exec(html)) !== null) {
+    const win = html.slice(m.index, m.index + 800).replace(/<[^>]+>/g, ' ');
+    const pm = win.match(/(\d[\d\s\u00a0]{1,8})\s*€/);
+    if (pm) return parseInt(pm[1].replace(/[\s\u00a0]/g, ''), 10);
+  }
+  return null;
+}
+
+/** Ville de départ : URL « …-depart-<ville>-… » sinon « Départ: <ville> » / « de <ville> (CDG) » dans la page. */
+function extractCity(html, url) {
+  const norm = (c) => cap(c.toLowerCase().replace('geneve', 'Genève'));
+  // 1. URL : …-depart-paris-cdg-…
+  let m = (url || '').match(/depart[-]?(paris|lyon|marseille|bruxelles|geneve|genève|toulouse|nice|bordeaux)/i);
+  if (m) return norm(m[1]);
+  // 2. page : « Départ: Paris » / « Départ : Paris CDG »
+  m = (html || '').match(/(?:départ|depart)\s*:\s*(?:de\s+)?(paris|lyon|marseille|bruxelles|geneve|genève|toulouse|nice|bordeaux)/i);
+  if (m) return norm(m[1]);
+  // 3. page : « de Paris (CDG) » / « à Paris (CDG) »
+  m = (html || '').match(/\b(?:de|à)\s+(paris|lyon|marseille|bruxelles|geneve|genève|toulouse|nice|bordeaux)\s*\(?\s*cdg/i);
+  if (m) return norm(m[1]);
+  // 4. page : « départ de Paris » / « Départ de Paris » (titre/H1)
+  m = (html || '').match(/(?:départ|depart)\s+(?:de\s+)?(paris|lyon|marseille|bruxelles|geneve|genève|toulouse|nice|bordeaux)/i);
+  if (m) return norm(m[1]);
+  // 5. URL : simple ville
+  m = (url || '').match(/(paris|lyon|marseille|bruxelles|geneve|genève|toulouse|nice|bordeaux)/i);
+  if (m) return norm(m[1]);
+  return 'Paris';
+}
+
+/**
+ * @param {string} html   HTML brut de la fiche détail.
+ * @param {string} url    URL de la fiche détail.
+ * @param {{name:string,url:string}} agency
+ * @returns {Array<object>} une offre (1 élément).
+ */
+export default function parse(html, url, agency) {
+  const d = extractDate(html, url);
+  if (!d) return [];
+  const offer_url = absUrl(url, (agency && agency.url) || 'https://www.alsiratevoyage.com/');
+  const price_eur = extractPrice(html);
+  const title = cleanText((html.match(/<title>([^<]*)<\/title>/) || [])[1] || '')
+    || cleanText((html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/) || [])[1] || '');
   const identifiant = offer_url;
   const hash = crypto.createHash('md5')
     .update(agency.name + '|' + identifiant + '|' + d.date_start + '|' + (price_eur || 0))
     .digest('hex').slice(0, 12);
-  return {
+  return [{
     agency_name: agency.name,
     agency_url: agency.url,
-    offer_title: d.title,
+    offer_title: title,
     offer_url,
     price_eur,
     month_departure: d.month_departure,
-    departure_city: departure_city || 'Paris',
+    departure_city: extractCity(html, url),
     duration_nights: durationFromDates(d.date_start, d.date_end),
-    hotel_makkah: null,
-    hotel_medinah: null,
+    hotel_makkah: extractHotel(html, 'makkah'),
+    hotel_medinah: extractHotel(html, 'medinah'),
+    airline: extractAirline(html),
     date_start: d.date_start,
     date_end: d.date_end,
-    is_complet,
     source_hash: 'scrape_' + hash,
     formula_type: 'essentiel',
-  };
-}
-
-/**
- * @param {string} html   HTML brut de la page listing.
- * @param {string} url    URL de la page listing.
- * @param {{name:string,url:string}} agency
- * @returns {Array<object>} une offre par date de départ.
- */
-export default function parse(html, url, agency) {
-  const offers = [];
-  const base = url || (agency && agency.url) || 'https://www.alsiratevoyage.com/';
-
-  // Ville de départ par défaut : depuis le titre / l'URL de la page (ex. /omra-ramadan-depart-bruxelles/),
-  // sinon « Paris » (les cartes sans overlay « Départ: … » partent de Paris).
-  const pageTitle = (html.match(/<title>([^<]*)<\/title>/) || [])[1] || '';
-  const cityTitle = pageTitle.match(/départ\s+(?:de\s+)?(Paris|Lyon|Marseille|Bruxelles|Genève|Geneve|Toulouse|Nice|Bordeaux)/i);
-  const cityUrl = (url || '').match(/(paris|lyon|marseille|bruxelles|geneve|genève|toulouse|nice|bordeaux)/i);
-  const defaultCity = cityTitle ? cap(cityTitle[1].toLowerCase()) : (cityUrl ? cap(cityUrl[1].toLowerCase().replace('geneve', 'Genève')) : 'Paris');
-
-  if (/elementor-image-box-title/i.test(html)) {
-    /* ---- Gabarit A : image-box (page /omra-ramadan/) ---- */
-    const segs = html.split(/<h3\s+class="elementor-image-box-title"/i);
-    for (let i = 1; i < segs.length; i++) {
-      const seg = segs[i];
-      const linkM = seg.match(/<a\s+href="([^"]+)"[^>]*>([^<]+)<\/a>/i);
-      const descM = seg.match(/elementor-image-box-description">([\s\S]*?)<\/p>/i);
-      if (!linkM || !descM) continue;
-      const d = parseDateStr(cleanText(linkM[2]));
-      const pm = descM[1].match(/(\d[\d\s\u00a0]*)\s*€/);
-      if (!d || !pm) continue;
-      const price_eur = parseInt(pm[1].replace(/[\s\u00a0]/g, ''), 10);
-      const offer_url = absUrl(linkM[1], base);
-      const depM = seg.match(/Départ\s*:\s*([^<]+)/i);
-      offers.push(buildOffer(agency, d, price_eur, offer_url, depM ? cityFrom(depM[1]) : defaultCity));
-    }
-    return offers;
-  }
-
-  /* ---- Gabarit B : heading + bouton ---- */
-  // dates (span .elementor-icon-list-text commençant par « du X … »)
-  const dateSpans = [];
-  {
-    const re = /<span class="elementor-icon-list-text">([\s\S]*?)<\/span>/gi;
-    let m;
-    while ((m = re.exec(html)) !== null) {
-      const t = cleanText(m[1]);
-      if (/^du\s+(1er|\d{1,2})\s/i.test(t)) dateSpans.push({ pos: m.index, text: t });
-    }
-  }
-  // prix (heading h2/h4 : « 1399€ », « 1 549 € »)
-  const prices = [];
-  {
-    const re = /<h[24][^>]*>\s*(\d[\d\s\u00a0]*)\s*€\s*<\/h[24]>/gi;
-    let m;
-    while ((m = re.exec(html)) !== null) {
-      prices.push({ pos: m.index, price: parseInt(m[1].replace(/[\s\u00a0]/g, ''), 10) });
-    }
-  }
-  // ville de départ (span « Départ: Paris CDG »)
-  const depSpans = [];
-  {
-    const re = /<span class="elementor-icon-list-text">\s*Départ\s*:\s*([^<]+)\s*<\/span>/gi;
-    let m;
-    while ((m = re.exec(html)) !== null) {
-      depSpans.push({ pos: m.index, city: cityFrom(m[1]) });
-    }
-  }
-  // boutons détail (« Voir le programme » / « Réservez votre omra »)
-  const buttons = [];
-  {
-    const re = /<a\b[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi;
-    let m;
-    while ((m = re.exec(html)) !== null) {
-      if (/Voir le programme|Réservez votre omra/.test(m[2])) {
-        buttons.push({ pos: m.index, url: absUrl(m[1], base) });
-      }
-    }
-  }
-  if (!buttons.length) return [];
-
-  const lastBefore = (arr, pos) => {
-    let res = null;
-    for (const x of arr) { if (x.pos < pos) res = x; else break; }
-    return res;
-  };
-
-  for (const b of buttons) {
-    const date = lastBefore(dateSpans, b.pos);
-    const price = lastBefore(prices, b.pos);
-    const dep = lastBefore(depSpans, b.pos);
-    if (!date || !price) continue;
-    const d = parseDateStr(date.text);
-    if (!d) continue;
-    offers.push(buildOffer(agency, d, price.price, b.url, dep ? dep.city : defaultCity));
-  }
-  return offers;
+  }];
 }

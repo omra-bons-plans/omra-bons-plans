@@ -437,7 +437,6 @@ const AGENCIES = [
   {
     name: 'Alsirate Voyage',
     url: 'https://www.alsiratevoyage.com/',
-    inline: true,
     listingPages: [
       'https://www.alsiratevoyage.com/omra-decembre/',
       'https://www.alsiratevoyage.com/omra-janvier/',
@@ -448,14 +447,20 @@ const AGENCIES = [
       'https://www.alsiratevoyage.com/omra-ramadan-depart-bruxelles/',
       'https://www.alsiratevoyage.com/omra-ramadan/',
     ],
+    // Mode DÉTAIL : les pages listing n'ont ni compagnie ni hôtels.
+    // Les fiches détail contiennent une année (/omra-ramadan-2027-…-du-10-au-19-fevrier/)
+    // → on exige \d{4} pour écarter les listings courts (/omra-decembre/, /omra-ramadan/…).
+    offerUrlPattern: /\/omra-[a-z0-9-]+-\d{4}-/,
     parseOffers: parseAlsirate,
   },
   {
     name: 'Hajj Omra',
     url: 'https://www.hajjomra.com/',
-    inline: true,
-    waitMs: 6000,
+    // Mode DÉTAIL : les pages /page/omra n'ont ni compagnie ni hôtels.
+    // On suit les liens /tour/<slug> (1 offre par page) ; /tour/ramadan est une
+    // page listing (menu) → exclue du pattern.
     listingPages: ['https://www.hajjomra.com/page/omra'],
+    offerUrlPattern: /\/tour\/(?!ramadan(?:$|[\/?#]))[a-z0-9-]+/,
     parseOffers: parseHajjomra,
   },
   {
@@ -472,7 +477,6 @@ const AGENCIES = [
   {
     name: 'Sabile Voyages',
     url: 'https://sabilevoyages.com/',
-    inline: true,
     listingPages: [
       'https://sabilevoyages.com/omra-decembre/',
       'https://sabilevoyages.com/omra-janvier/',
@@ -481,6 +485,7 @@ const AGENCIES = [
       'https://sabilevoyages.com/omra-lyon/',
       'https://sabilevoyages.com/omra-casablanca/',
     ],
+    offerUrlPattern: /\/tour\/[a-z0-9-]+/,
     parseOffers: parseSabile,
   },
   {
