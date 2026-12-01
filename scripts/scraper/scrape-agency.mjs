@@ -94,6 +94,8 @@ function parseOmraPourTous(html, url, agency) {
   const availability = product?.offers?.availability || null;
   const productId = product?.productID || null;
   const duration = (html.match(/(?:&nbsp;|\s)(\d+)\s*nuits/i) || html.match(/(\d+)\s*nuits/i))?.[1] || null;
+  const airlineM = html.match(/compagnies identifiables sur cette page sont\s*([^.<]+)/i);
+  const airline = airlineM ? cleanText(airlineM[1]) : null;
 
   const dateMatches = [...html.matchAll(/Départ\s+le\s+(\d{2})\/(\d{2})\/(\d{4})/gi)];
   const tarifPositions = [...html.matchAll(/class="tarifs-sejour"/g)].map(m => m.index);
@@ -121,6 +123,7 @@ function parseOmraPourTous(html, url, agency) {
       duration_nights: duration ? parseInt(duration) : null,
       hotel_makkah: cleanHotelName(makkah), hotel_medinah: cleanHotelName(medinah),
       date_start: date, date_end: null,
+      airline,
       availability, source_hash: 'scrape_' + hash, formula_type: 'essentiel',
     });
   }
@@ -239,6 +242,14 @@ function parseDataHotels(raw) {
   return { makkah, medinah };
 }
 
+/** Calcule la date de retour à partir de la date de départ + nombre de nuits. */
+function computeDateEnd(date_start, duration_nights) {
+  if (!date_start || !duration_nights) return null;
+  const d = new Date(date_start + 'T00:00:00Z');
+  d.setUTCDate(d.getUTCDate() + duration_nights);
+  return d.toISOString().split('T')[0];
+}
+
 function parseOmraDiscount(html, url, agency) {
   const offers = [];
   const cards = html.split(/<article\s+class="odsc/);
@@ -291,6 +302,7 @@ function parseOmraDiscount(html, url, agency) {
       month_departure: month, departure_city: 'Paris',
       duration_nights,
       hotel_makkah: hotels.makkah, hotel_medinah: hotels.medinah,
+      airline: airline ? cap(airline) : null,
       date_start, date_end, is_complet,
       source_hash: 'scrape_' + hash, formula_type: 'essentiel',
     });
@@ -566,7 +578,9 @@ async function main() {
   const all = [];
   for (const agency of AGENCIES) {
     try {
-      const offers = (await scrapeAgency(page, agency)).filter(o => o.date_start && o.date_start >= todayISO);
+      const offers = (await scrapeAgency(page, agency))
+        .filter(o => o.date_start && o.date_start >= todayISO)
+        .map(o => (o.date_end ? o : { ...o, date_end: computeDateEnd(o.date_start, o.duration_nights) }));
       all.push(...offers);
     } catch (e) {
       console.error(`FATAL agence ${agency.name}: ${e.message.slice(0, 120)}`);

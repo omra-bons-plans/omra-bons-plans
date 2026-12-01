@@ -188,7 +188,11 @@ export const CompactOfferCard = ({ offer, agencyLogo, agencyInfo }: CompactOffer
             </div>
             <div className="flex items-center gap-2 mt-1 text-xs font-medium text-foreground/80">
               <Calendar className="h-3.5 w-3.5" />
-              <span className="truncate">{offer.month_departure}</span>
+              <span className="truncate">
+                {offer.date_start && offer.date_end
+                  ? `Du ${new Date(offer.date_start).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' })} au ${new Date(offer.date_end).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: '2-digit' })}`
+                  : offer.month_departure}
+              </span>
               <MapPin className="h-3.5 w-3.5" />
               <span className="truncate max-w-[120px]">
                 {offer.is_hajj && offer.departure_cities?.length > 0 
