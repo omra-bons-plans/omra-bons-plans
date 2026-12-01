@@ -34,17 +34,21 @@ async function syncAgency(agencyName, offers, dryRun) {
   console.log(`[sync] ${agencyName} — ${uniq.length} offres scrapées`);
 
   const existing = await supabaseRpc('GET',
-    `omra_offers?select=id,source_hash,price_eur,is_complet&agency_name=eq.${encodeURIComponent(agencyName)}&status=eq.active&limit=5000`);
+    `omra_offers?select=id,source_hash,price_eur,is_complet,hotel_makkah,hotel_medinah&agency_name=eq.${encodeURIComponent(agencyName)}&status=eq.active&limit=5000`);
   console.log(`[sync] ${existing.length} offres existantes`);
 
   const existingByHash = new Map(existing.map(o => [o.source_hash, o]));
   const scrapedHashes = new Set(uniq.map(o => o.source_hash));
 
-  const inserts = [], priceUpdates = [], completIds = [];
+  const inserts = [], priceUpdates = [], hotelUpdates = [], completIds = [];
   for (const o of uniq) {
     const found = existingByHash.get(o.source_hash);
-    if (!found) inserts.push(o);
-    else if (found.price_eur !== o.price_eur || !!found.is_complet !== !!o.is_complet) priceUpdates.push({ id: found.id, price: o.price_eur, is_complet: o.is_complet || false });
+    if (!found) { inserts.push(o); continue; }
+    if (found.price_eur !== o.price_eur || !!found.is_complet !== !!o.is_complet) priceUpdates.push({ id: found.id, price: o.price_eur, is_complet: o.is_complet || false });
+    // Mise à jour des hôtels uniquement si le scrape apporte une valeur nouvelle (ne jamais effacer avec null)
+    const hm = (o.hotel_makkah && o.hotel_makkah !== found.hotel_makkah) ? o.hotel_makkah : null;
+    const hd = (o.hotel_medinah && o.hotel_medinah !== found.hotel_medinah) ? o.hotel_medinah : null;
+    if (hm || hd) hotelUpdates.push({ id: found.id, hotel_makkah: hm, hotel_medinah: hd });
   }
   for (const [hash, rec] of existingByHash) {
     if (!scrapedHashes.has(hash) && !rec.is_complet) completIds.push(rec.id);
@@ -66,6 +70,12 @@ async function syncAgency(agencyName, offers, dryRun) {
   }
   for (const p of priceUpdates) {
     await supabaseRpc('PATCH', `omra_offers?id=eq.${p.id}`, { price_eur: p.price, is_complet: p.is_complet, scraped_at: new Date().toISOString() });
+  }
+  for (const h of hotelUpdates) {
+    const body = { scraped_at: new Date().toISOString() };
+    if (h.hotel_makkah) body.hotel_makkah = h.hotel_makkah;
+    if (h.hotel_medinah) body.hotel_medinah = h.hotel_medinah;
+    await supabaseRpc('PATCH', `omra_offers?id=eq.${h.id}`, body);
   }
   for (const id of completIds) {
     await supabaseRpc('PATCH', `omra_offers?id=eq.${id}`, { is_complet: true });

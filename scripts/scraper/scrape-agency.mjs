@@ -227,6 +227,18 @@ function parseTawaf(html, url, agency) {
 }
 
 // --- Omra Discount : offres INLINE sur les pages mensuelles (cartes <article class="odsc">) ---
+// --- Omra Discount : data-hotels="slug1|slug2" → {makkah, medinah} ---
+function parseDataHotels(raw) {
+  if (!raw) return { makkah: null, medinah: null };
+  const slugs = raw.split('|').map((s) => s.trim()).filter(Boolean);
+  if (!slugs.length) return { makkah: null, medinah: null };
+  const name = (s) => s.split('-').filter(Boolean).map((w) => w[0].toUpperCase() + w.slice(1)).join(' ');
+  const isMedinah = (s) => /madinah|medina|medine/i.test(s);
+  const makkah = slugs.filter((s) => !isMedinah(s)).map(name).join(' / ') || null;
+  const medinah = slugs.filter((s) => isMedinah(s)).map(name).join(' / ') || null;
+  return { makkah, medinah };
+}
+
 function parseOmraDiscount(html, url, agency) {
   const offers = [];
   const cards = html.split(/<article\s+class="odsc/);
@@ -270,6 +282,7 @@ function parseOmraDiscount(html, url, agency) {
     // identité complète de l'offre : 2 cartes même date+prix mais hôtels/compagnie différents = 2 offres
     const hotelsRaw = (card.match(/data-hotels="([^"]*)"/) || [])[1] || '';
     const airline = (card.match(/data-airline="([^"]*)"/) || [])[1] || '';
+    const hotels = parseDataHotels(hotelsRaw);
     const hash = crypto.createHash('md5').update(agency.name + '|' + offer_url + '|' + date_start + '|' + price_eur + '|' + hotelsRaw + '|' + airline).digest('hex').slice(0, 12);
     offers.push({
       agency_name: agency.name, agency_url: agency.url,
@@ -277,7 +290,7 @@ function parseOmraDiscount(html, url, agency) {
       price_eur,
       month_departure: month, departure_city: 'Paris',
       duration_nights,
-      hotel_makkah: null, hotel_medinah: null,
+      hotel_makkah: hotels.makkah, hotel_medinah: hotels.medinah,
       date_start, date_end, is_complet,
       source_hash: 'scrape_' + hash, formula_type: 'essentiel',
     });

@@ -364,6 +364,7 @@ export default function OfferDetails() {
             )}
 
             {/* Hotels */}
+            {(offer.hotel_makkah || offer.hotel_medinah) && (
             <div className="px-6 py-4 border-t space-y-3">
               <h3 className="font-bold text-lg flex items-center gap-2">
                 <Hotel className="h-5 w-5 text-primary" />
@@ -406,6 +407,7 @@ export default function OfferDetails() {
                 )}
               </div>
             </div>
+            )}
 
             {/* Services & badges */}
             <div className="px-6 py-4 border-t">
