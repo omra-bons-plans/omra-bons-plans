@@ -599,12 +599,20 @@ async function main() {
   await page.setUserAgent('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36');
 
   const todayISO = new Date().toISOString().split('T')[0];
+  const MONTH_FR = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'];
   const all = [];
   for (const agency of AGENCIES) {
     try {
       const offers = (await scrapeAgency(page, agency))
         .filter(o => o.date_start && o.date_start >= todayISO)
-        .map(o => (o.date_end ? o : { ...o, date_end: computeDateEnd(o.date_start, o.duration_nights) }));
+        .map(o => {
+          let r = o.date_end ? o : { ...o, date_end: computeDateEnd(o.date_start, o.duration_nights) };
+          if (!r.month_departure && r.date_start) {
+            const [y, m] = r.date_start.split('-').map(Number);
+            if (y && m) r = { ...r, month_departure: `${MONTH_FR[m - 1]} ${y}` };
+          }
+          return r;
+        });
       all.push(...offers);
     } catch (e) {
       console.error(`FATAL agence ${agency.name}: ${e.message.slice(0, 120)}`);
