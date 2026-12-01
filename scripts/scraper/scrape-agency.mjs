@@ -163,6 +163,8 @@ function parsePelerinhajj(html, url, agency) {
   const cityM = html.match(/départ de\s*(Paris|Lyon|Marseille|Bruxelles)/i) || url.match(/(paris|lyon|marseille|bruxelles)/i);
   const city = cityM ? cap(cityM[1]) : null;
   const hotels = [...html.matchAll(/[Hh]ôtel\s+([A-Z][A-Za-zÀ-ÿ\s]+?)\s+(\d)\s*[★*]/g)].map(m => m[1].trim());
+  const airlineM = html.match(/aller-retour\s*\(([^)]+)\)/i);
+  const airline = airlineM ? cleanText(airlineM[1]) : null;
 
   const hash = crypto.createHash('md5').update(agency.name + '|' + url + '|' + (date_start || '') + '|' + (price_eur || 0)).digest('hex').slice(0, 12);
   return [{
@@ -172,6 +174,7 @@ function parsePelerinhajj(html, url, agency) {
     month_departure: month, departure_city: city,
     duration_nights: durationFromDates(date_start, date_end),
     hotel_makkah: hotels[0] || null, hotel_medinah: hotels[1] || null,
+    airline,
     date_start, date_end,
     source_hash: 'scrape_' + hash, formula_type: 'essentiel',
   }];
@@ -341,6 +344,8 @@ function parseMedinVoyages(html, url, agency) {
     const nightsM = content.match(/(\d+)\s*nuits/);
     const duration_nights = nightsM ? parseInt(nightsM[1]) : null;
     const is_complet = /complet/i.test(content);
+    const airlineM = html.match(/Vols\s+([A-ZÀ-ÿ]+(?:\s+[A-ZÀ-ÿ]+)?)\s*</i);
+    const airline = airlineM ? cleanText(airlineM[1]) : null;
     const mnStr = dm[2].toLowerCase().replace(/decembre/g, 'décembre').replace(/fevrier/g, 'février').replace(/aout/g, 'août');
     const month = cap(mnStr) + ' ' + dm[3];
     const hash = crypto.createHash('md5').update(agency.name + '|' + url + '|' + date_start + '|' + price_eur).digest('hex').slice(0, 12);
@@ -351,6 +356,7 @@ function parseMedinVoyages(html, url, agency) {
       month_departure: month, departure_city: 'Paris',
       duration_nights,
       hotel_makkah: null, hotel_medinah: null,
+      airline,
       date_start, date_end: null, is_complet,
       source_hash: 'scrape_' + hash, formula_type: 'essentiel',
     });

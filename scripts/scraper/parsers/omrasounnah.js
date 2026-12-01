@@ -202,6 +202,8 @@ export default function parse(html, url, agency) {
     });
   }
   if (!links.length) return [];
+  const airlineM = html.match(/\/images\/compagnie\/([^."]+)\./);
+  const airline = airlineM ? airlineM[1].toUpperCase() : null;
 
   // 1ère occurrence d'un idSejour = bouton prix (les suivantes = « Réserver »).
   const byId = new Map();
@@ -280,6 +282,7 @@ export default function parse(html, url, agency) {
       duration_nights: durationFromDates(dr.date_start, dr.date_end),
       hotel_makkah: makkah,
       hotel_medinah: medinah,
+      airline,
       date_start: dr.date_start,
       date_end: dr.date_end,
       is_complet,

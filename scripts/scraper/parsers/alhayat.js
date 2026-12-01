@@ -185,6 +185,9 @@ export default function parse(html, url, agency) {
   // Pas de vraie donnée → pas d'offre.
   if (!name && !price_eur && !date_start) return [];
 
+  const airlineM = html.match(/Compagnie a[ée]rienne<\/span>\s*<p>\s*([^<]+?)\s*<\/p>/i);
+  const airline = airlineM ? airlineM[1].replace(/\s+/g, ' ').trim() : null;
+
   const identifiant = offer_url;
   const hash = crypto.createHash('md5')
     .update(agency.name + '|' + identifiant + '|' + (date_start || '') + '|' + (price_eur || 0))
@@ -201,6 +204,7 @@ export default function parse(html, url, agency) {
     duration_nights: durationFromDates(date_start, date_end),
     hotel_makkah,
     hotel_medinah,
+    airline,
     date_start,
     date_end,
     source_hash: 'scrape_' + hash,

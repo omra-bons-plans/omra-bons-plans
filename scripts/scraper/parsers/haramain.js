@@ -140,6 +140,8 @@ export default function parse(html, url, agency) {
   if (!dateMatches.length) return [];
 
   const out = [];
+  const airlineM = html.match(/title="vol-\d+"[\s\S]*?gdlr-core-icon-list-content"[^>]*>\s*([^<]+?)\s*<\/span>/i);
+  const airline = airlineM ? airlineM[1].replace(/\s+/g, ' ').trim() : null;
   for (const dm of dateMatches) {
     const y = year2k(dm[3]);
     const date_start = `${y}-${pad(parseInt(dm[2], 10))}-${pad(parseInt(dm[1], 10))}`;
@@ -173,6 +175,7 @@ export default function parse(html, url, agency) {
       duration_nights: durationFromDates(date_start, date_end),
       hotel_makkah: makkah,
       hotel_medinah: medinah,
+      airline,
       date_start,
       date_end,
       is_complet,

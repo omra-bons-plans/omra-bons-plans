@@ -132,6 +132,8 @@ export default function parse(html, url, agency) {
   try { offer_url = new URL(offer_url, agency.url).href.split('#')[0].split('?')[0]; } catch (e) { /* garde tel quel */ }
 
   // identifiant_unique = URL de la page (1 page = 1 départ)
+  const airlineM = html.match(/vols\s+([^,]+),/i);
+  const airline = airlineM ? airlineM[1].replace(/\s+/g, ' ').trim() : null;
   const hash = crypto.createHash('md5')
     .update(agency.name + '|' + offer_url + '|' + date_start + '|' + price_eur)
     .digest('hex').slice(0, 12);
@@ -147,6 +149,7 @@ export default function parse(html, url, agency) {
     duration_nights,
     hotel_makkah: null,
     hotel_medinah: null,
+    airline,
     date_start,
     date_end,
     is_complet,

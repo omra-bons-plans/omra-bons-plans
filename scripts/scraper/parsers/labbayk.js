@@ -149,6 +149,9 @@ export default function parse(html, url, agency) {
   const formula_type = /confort/i.test(description) ? 'confort' : 'essentiel';
 
   // Identifiant unique : l'uuid du voyage (distingue 2 offres même date+prix).
+  const airlineM = html.match(/Vol\s+([A-Za-zÀ-ÿ]+(?:\s+[A-Za-zÀ-ÿ]+)*?)\s+aller-retour/i);
+  const airline = airlineM ? airlineM[1].replace(/\s+/g, ' ').trim() : null;
+
   const uuid = (url.match(/\/voyage\/([a-f0-9-]+)/i) || [])[1] || url;
   const hash = crypto.createHash('md5')
     .update(agency.name + '|' + uuid + '|' + date_start + '|' + (price_eur || 0))
@@ -165,6 +168,7 @@ export default function parse(html, url, agency) {
     duration_nights,
     hotel_makkah,
     hotel_medinah,
+    airline,
     date_start,
     date_end,
     is_complet,
