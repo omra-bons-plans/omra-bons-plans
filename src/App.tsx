@@ -10,6 +10,7 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { AdminProvider } from "@/contexts/AdminContext";
 import WhatsAppFAB from "@/components/WhatsAppFAB";
+import AssistantOmra from "@/components/AssistantOmra";
 import ErrorBoundary from "./components/ui/ErrorBoundary";
 import ProtectedRoute from "./components/ui/ProtectedRoute";
 import AdminRoute from "./components/ui/AdminRoute";
@@ -399,6 +400,7 @@ const App = () => (
                </Suspense>
                 <BackToTopButton />
                 <WhatsAppFAB />
+                <AssistantOmra />
              </BrowserRouter>
           </TooltipProvider>
         </AdminProvider>
