@@ -202,8 +202,8 @@ export default function parse(html, url, agency) {
     });
   }
   if (!links.length) return [];
-  const airlineM = html.match(/\/images\/compagnie\/([^."]+)\./);
-  const airline = airlineM ? airlineM[1].toUpperCase() : null;
+  const airlineM = html.match(/(royal[- ]?jordanian|saudia|qatar|emirates|turkish|tunisair|flynas|transavia|egyptair|air[- ]?alg[ée]rie)[^."]*(?:\.png|\.jpg|\.webp|\.svg)/i);
+  const airline = airlineM ? airlineM[1].replace(/[-_]/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()) : null;
 
   // 1ère occurrence d'un idSejour = bouton prix (les suivantes = « Réserver »).
   const byId = new Map();
