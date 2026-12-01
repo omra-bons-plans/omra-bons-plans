@@ -334,6 +334,7 @@ export const AssistantOmra = () => {
                   <Link
                     key={o.id}
                     to={`/offre-omra/${o.id}`}
+                    onClick={() => setOpen(false)}
                     className="block bg-white border rounded-xl p-3 hover:border-primary hover:shadow-md transition-all"
                   >
                     <div className="flex items-start justify-between gap-2">
