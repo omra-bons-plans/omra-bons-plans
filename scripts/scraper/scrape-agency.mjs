@@ -454,7 +454,7 @@ const AGENCIES = [
     parseOffers: parseAlsirate,
   },
   {
-    name: 'Hajj Omra',
+    name: 'MERIDIANIS',
     url: 'https://www.hajjomra.com/',
     // Mode DÉTAIL : les pages /page/omra n'ont ni compagnie ni hôtels.
     // On suit les liens /tour/<slug> (1 offre par page) ; /tour/ramadan est une
