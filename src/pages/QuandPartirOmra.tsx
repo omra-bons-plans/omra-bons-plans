@@ -201,7 +201,7 @@ export default function QuandPartirOmra() {
               Le Ramadan est la période la plus prisée pour l'Omra. L'atmosphère est incomparable : des millions de fidèles jeûnent ensemble, les mosquées sont bondées pour les tarawih, et la spiritualité atteint son apogée. La dernière décade (10 derniers jours) est particulièrement recherchée pour la nuit de Laylat al-Qadr.
             </p>
             <p className="text-muted-foreground leading-relaxed">
-              <strong>En contrepartie</strong>, les prix explosent (+50 à +100% par rapport à la basse saison) et les foules sont immenses. Réservez 6 à 9 mois à l'avance pour le Ramadan. Consultez nos offres <Link to="/omra-ramadan" className="text-primary hover:underline">Omra Ramadan</Link>.
+              <strong>En contrepartie</strong>, les prix explosent (+50 à +100% par rapport à la basse saison) et les foules sont immenses. Réservez 6 à 9 mois à l'avance pour le Ramadan. Consultez nos offres <Link to="/omra-ramadan-2027" className="text-primary hover:underline">Omra Ramadan</Link>.
             </p>
           </section>
 

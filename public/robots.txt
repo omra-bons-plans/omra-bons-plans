@@ -22,7 +22,7 @@ Allow: /blog/
 Allow: /prayer-times
 Allow: /islamic-calendar
 Allow: /ramadan-hajj-dates
-Allow: /dix-derniers-jours-ramadan
+Allow: /10-derniers-jours-ramadan
 Allow: /agences-liste
 Allow: /agence-details/
 Allow: /comparatif-agences
@@ -43,8 +43,8 @@ Allow: /guide-hajj-4-ecoles
 Allow: /definition-omra
 Allow: /conditions-omra
 Allow: /rites-omra
-Allow: /visa-omra
-Allow: /prix-omra
+Allow: /visa-omra-france
+Allow: /prix-omra-2027
 Allow: /quand-partir-omra
 Allow: /liste-bagages-omra
 Allow: /meilleure-agence-omra
@@ -53,11 +53,9 @@ Allow: /omra-debutant
 Allow: /omra-enfants
 Allow: /omra-famille
 Allow: /omra-femme-seule
-Allow: /omra-ramadan
-Allow: /omra-saison
+Allow: /omra-ramadan-2027
 Allow: /omra-seniors
 Allow: /omra-tout-compris
-Allow: /omra-ville
 
 # Fichiers de vérification
 Allow: /google-site-verification.html
