@@ -163,8 +163,18 @@ function parsePelerinhajj(html, url, agency) {
   const cityM = html.match(/départ de\s*(Paris|Lyon|Marseille|Bruxelles)/i) || url.match(/(paris|lyon|marseille|bruxelles)/i);
   const city = cityM ? cap(cityM[1]) : null;
   const hotels = [...html.matchAll(/[Hh]ôtel\s+([A-Z][A-Za-zÀ-ÿ\s]+?)\s+(\d)\s*[★*]/g)].map(m => m[1].trim());
-  const airlineM = html.match(/aller-retour\s*\(([^)]+)\)/i);
-  const airline = airlineM ? cleanText(airlineM[1]) : null;
+  // Compagnie : « aller-retour (X) » ou « VOL CONFIRMÉ - X » (souvent en majuscules).
+  const airlineM = html.match(/aller-retour\s*\(([^)]+)\)/i)
+    || html.match(/VOL\s*CONFIRM[ÉE]?\s*[-–—:]\s*([A-ZÀ-ÿ&;]+(?:\s+[A-ZÀ-ÿ&;]+)*)/i);
+  let airline = null;
+  if (airlineM) {
+    airline = cleanText(airlineM[1])
+      .replace(/&#8211;|&#x2013;|&ndash;/g, '–')
+      .replace(/[–—]\s*(retour|aller|direct|sans escale|vol)\b.*$/i, '')
+      .replace(/\s+(airlines?|airways)$/i, '')
+      .replace(/\b\w/g, (c) => c.toUpperCase())
+      .trim();
+  }
 
   const hash = crypto.createHash('md5').update(agency.name + '|' + url + '|' + (date_start || '') + '|' + (price_eur || 0)).digest('hex').slice(0, 12);
   return [{
