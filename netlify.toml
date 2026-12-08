@@ -410,3 +410,15 @@
 [[edge_functions]]
   path = "/*"
   function = "seo-prerender"
+
+# ─── SPA fallback (CRITIQUE) ────────────────────────────────────────────────
+# Sans ceci, les URLs dynamiques (/blog/..., /hotel/..., /coran/...) renvoient
+# 404 aux visiteurs réels sur l'URL directe (routage côté client). Le fallback
+# dans _redirects n'est pas appliqué quand les edge functions interceptent la
+# route, d'où ce redirect explicite dans netlify.toml (traité après les edge
+# functions, avant les fichiers statiques). Les bots sont déjà servis par les
+# edge functions (pré-rendu), donc ce fallback ne les touche pas.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
