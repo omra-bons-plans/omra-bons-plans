@@ -1290,7 +1290,17 @@ export async function renderSeo(request: Request, env: Env, next: () => Promise<
     });
   }
 
-  const response = await next();
+  let response = await next();
+  // SPA fallback : sur une route SPA dynamique sans fichier statique
+  // (/blog/..., /hotel/..., /about, ...), next() renvoie 404. Pour les
+  // visiteurs réels (non-bot), on sert index.html depuis ASSETS afin que
+  // React Router prenne le relais côté client.
+  if (response.status === 404 && !isBot) {
+    const assets = (env as any).ASSETS as { fetch: (req: Request) => Promise<Response> } | undefined;
+    if (assets) {
+      response = await assets.fetch(new URL("/index.html", request.url));
+    }
+  }
   const contentType = response.headers.get("content-type") || "";
   if (!contentType.includes("text/html")) return response;
 

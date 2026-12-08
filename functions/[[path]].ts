@@ -65,5 +65,12 @@ export async function onRequest(context: PagesFunctionContext) {
 
   // Human visitor / unmatched route → serve the React SPA (static asset or the
   // SPA fallback defined in public/_redirects).
-  return context.next();
+  const response = await context.next();
+  // SPA fallback : si context.next() renvoie 404 (route SPA sans fichier
+  // statique), on sert index.html pour le routage côté client.
+  if (response.status === 404 && !isBot) {
+    const assets = (env as any).ASSETS as { fetch: (req: Request) => Promise<Response> } | undefined;
+    if (assets) return assets.fetch(new URL("/index.html", request.url));
+  }
+  return response;
 }
