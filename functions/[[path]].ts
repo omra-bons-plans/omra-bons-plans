@@ -70,7 +70,7 @@ export async function onRequest(context: PagesFunctionContext) {
   // statique), on sert index.html pour le routage côté client.
   if (response.status === 404 && !isBot) {
     const assets = (env as any).ASSETS as { fetch: (req: Request) => Promise<Response> } | undefined;
-    if (assets) return assets.fetch(new URL("/index.html", request.url));
+    if (assets) return assets.fetch(new Request(new URL("/index.html", request.url)));
   }
   return response;
 }

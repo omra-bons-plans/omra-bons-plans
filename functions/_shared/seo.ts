@@ -1298,7 +1298,7 @@ export async function renderSeo(request: Request, env: Env, next: () => Promise<
   if (response.status === 404 && !isBot) {
     const assets = (env as any).ASSETS as { fetch: (req: Request) => Promise<Response> } | undefined;
     if (assets) {
-      response = await assets.fetch(new URL("/index.html", request.url));
+      response = await assets.fetch(new Request(new URL("/index.html", request.url)));
     }
   }
   const contentType = response.headers.get("content-type") || "";
