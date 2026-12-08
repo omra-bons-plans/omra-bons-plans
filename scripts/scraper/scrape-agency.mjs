@@ -149,11 +149,11 @@ function parsePelerinhajj(html, url, agency) {
     if (dr) {
       const mn1 = monthToNum(dr[2]);
       const mn2 = monthToNum(dr[4]);
-      month = cap(dr[4]) + ' ' + dr[5];
       if (mn1 && mn2) {
         const year = parseInt(dr[5]);
         // si le mois de fin est AVANT le mois de début (déc → janv), le départ est l'année d'avant
         const startYear = mn2 < mn1 ? year - 1 : year;
+        month = cap(dr[2]) + ' ' + startYear;
         date_start = `${startYear}-${pad(mn1)}-${pad(dr[1])}`;
         date_end = `${year}-${pad(mn2)}-${pad(dr[3])}`;
       }
@@ -300,7 +300,7 @@ function parseOmraDiscount(html, url, agency) {
           const startYear = mn2 < mn1 ? y - 1 : y;
           date_start = `${startYear}-${pad(mn1)}-${pad(cross[1])}`;
           date_end = `${y}-${pad(mn2)}-${pad(cross[3])}`;
-          month = cap(cross[4].toLowerCase().replace(/decembre/g, 'décembre').replace(/fevrier/g, 'février')) + ' ' + y;
+          month = cap(cross[2].toLowerCase().replace(/decembre/g, 'décembre').replace(/fevrier/g, 'février')) + ' ' + startYear;
         }
       }
     }
