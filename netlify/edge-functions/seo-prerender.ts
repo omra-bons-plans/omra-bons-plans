@@ -1289,7 +1289,15 @@ export default async (request: Request, context: Context) => {
     });
   }
 
-  const response = await context.next();
+  let response = await context.next();
+  // SPA fallback : le rewrite /* → /index.html de _redirects n'est pas
+  // appliqué quand les edge functions interceptent la route, donc
+  // context.next() renvoie 404 sur les routes dynamiques (/blog/...,
+  // /hotel/..., /coran/...). Pour les visiteurs réels (non-bot), on sert
+  // index.html directement afin que le routage côté client prenne le relais.
+  if (response.status === 404 && !isBot) {
+    response = await context.next("/index.html");
+  }
   const contentType = response.headers.get("content-type") || "";
   if (!contentType.includes("text/html")) return response;
 
