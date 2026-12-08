@@ -172,7 +172,7 @@ function parsePelerinhajj(html, url, agency) {
       .replace(/&#8211;|&#x2013;|&ndash;/g, '–')
       .replace(/[–—]\s*(retour|aller|direct|sans escale|vol)\b.*$/i, '')
       .replace(/\s+(airlines?|airways)$/i, '')
-      .replace(/\b\w/g, (c) => c.toUpperCase())
+      .replace(/\b\w+/g, (w) => w[0].toUpperCase() + w.slice(1).toLowerCase())
       .trim();
   }
 
