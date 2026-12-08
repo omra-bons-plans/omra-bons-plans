@@ -1290,13 +1290,14 @@ export default async (request: Request, context: Context) => {
   }
 
   let response = await context.next();
-  // SPA fallback : le rewrite /* → /index.html de _redirects n'est pas
-  // appliqué quand les edge functions interceptent la route, donc
-  // context.next() renvoie 404 sur les routes dynamiques (/blog/...,
-  // /hotel/..., /coran/...). Pour les visiteurs réels (non-bot), on sert
-  // index.html directement afin que le routage côté client prenne le relais.
+  // SPA fallback : sur une route dynamique (/blog/..., /hotel/..., /coran/...),
+  // context.next() renvoie 404 car le rewrite /* → /index.html des redirects
+  // est sauté quand l'edge function retourne une Response. Pour les visiteurs
+  // réels (non-bot), on retourne un URL = rewrite (200) vers /index.html afin
+  // que le routage côté client (React Router) prenne le relais. Voir la doc
+  // Netlify « Return a rewrite ».
   if (response.status === 404 && !isBot) {
-    response = await context.next("/index.html");
+    return new URL("/index.html", request.url);
   }
   const contentType = response.headers.get("content-type") || "";
   if (!contentType.includes("text/html")) return response;
