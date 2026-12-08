@@ -43,10 +43,10 @@ const DEFAULT_MONTHS = [
   { value: "Mai", label: "Mai 2027" },
   { value: "Juin", label: "Juin 2027" },
   { value: "Juillet", label: "Juillet 2027" },
-  { value: "Août", label: "Août 2026" },
-  { value: "Septembre", label: "Septembre 2026" },
-  { value: "Octobre", label: "Octobre 2026" },
-  { value: "Novembre", label: "Novembre 2026" },
+  { value: "Août", label: "Août 2027" },
+  { value: "Septembre", label: "Septembre 2027" },
+  { value: "Octobre", label: "Octobre 2027" },
+  { value: "Novembre", label: "Novembre 2027" },
   { value: "Décembre", label: "Décembre 2026" },
 ];
 
@@ -76,7 +76,7 @@ export function FilterForm({
 }: FilterFormProps) {
   const cities = availableCities.length > 0 ? ["Toutes les villes", ...availableCities] : ["Toutes les villes"];
   const months = availableMonths.length > 0 
-    ? DEFAULT_MONTHS.filter(m => availableMonths.includes(m.value))
+    ? DEFAULT_MONTHS.filter(m => availableMonths.some(a => a.trim().toLowerCase().startsWith(m.value.toLowerCase())))
     : DEFAULT_MONTHS;
   
   function handleSearch(e: React.FormEvent) {

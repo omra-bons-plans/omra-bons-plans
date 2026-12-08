@@ -445,7 +445,7 @@ export default function ComparateurOmra() {
         // Appliquer les filtres
         if (selectedMonth && selectedMonth !== 'all') {
           const selectedMonthNorm = selectedMonth.trim().toLowerCase();
-          filtered = filtered.filter(offer => (offer.month_departure || '').trim().toLowerCase() === selectedMonthNorm);
+          filtered = filtered.filter(offer => (offer.month_departure || '').trim().toLowerCase().startsWith(selectedMonthNorm));
         }
         if (selectedCity && selectedCity !== 'all') {
           const selectedCityNorm = selectedCity.trim().toLowerCase();
