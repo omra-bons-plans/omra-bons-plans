@@ -645,6 +645,12 @@ async function main() {
             const [y, m] = r.date_start.split('-').map(Number);
             if (y && m) r = { ...r, month_departure: `${MONTH_FR[m - 1]} ${y}` };
           }
+          // Ramadan 2027 : les départs pendant le mois de Ramadan
+          // (8 février → 9 mars 2027) sont étiquetés « Ramadan 2027 »,
+          // et non « Février/Mars 2027 », pour le filtre du comparateur.
+          if (r.date_start >= '2027-02-08' && r.date_start <= '2027-03-09') {
+            r = { ...r, month_departure: 'Ramadan 2027' };
+          }
           return r;
         });
       all.push(...offers);
