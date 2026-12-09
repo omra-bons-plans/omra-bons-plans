@@ -164,7 +164,14 @@ export default function ComparateurOmra() {
       isFirstRender.current = false;
       return;
     }
-    document.getElementById('liste-offres')?.scrollIntoView({ behavior: 'auto', block: 'start' });
+    const el = document.getElementById('liste-offres');
+    if (el) {
+      // Forcer un scroll instantané : le CSS global 'scroll-behavior: smooth' rendrait 'auto' fluide
+      const prev = document.documentElement.style.scrollBehavior;
+      document.documentElement.style.scrollBehavior = 'auto';
+      el.scrollIntoView({ block: 'start' });
+      document.documentElement.style.scrollBehavior = prev;
+    }
   }, [currentPage]);
 
   const [offers, setOffers] = useState<any[]>([]);
