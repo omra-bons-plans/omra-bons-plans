@@ -46,9 +46,9 @@ export default function ComparateurOmraFrance() {
   return (
     <ResponsiveLayout>
       <Helmet>
-        <title>Comparateur Omra : comparez les prix des agences — Omra Bons Plans</title>
-        <meta name="description" content="Comparez les offres Omra des agences françaises, dès 999 €. Filtrez par ville de départ, hôtel et pension. Prix mis à jour régulièrement." />
-        <meta name="keywords" content="comparateur omra france, comparateur omra, comparateur omra hajj france, comparer omra france, meilleur comparateur omra, agences omra comparatif" />
+        <title>Omra Pas Chère 2027 : Comparez les Offres dès 999 € — Omra Bons Plans</title>
+        <meta name="description" content="Trouvez votre Omra pas chère dès 999 € (chambre quadruple). Comparez les offres des agences agréées en France : ville de départ, hôtel, pension. Prix mis à jour chaque semaine." />
+        <meta name="keywords" content="omra pas chère, omra pas cher, omra 2027, comparer omra france, offres omra, agences omra agréées" />
         <link rel="canonical" href="https://omrabonsplans.fr/comparateur-omra-france" />
         <meta property="og:title" content="Comparateur Omra : comparez les prix des agences — Omra Bons Plans" />
         <meta property="og:description" content="Comparez les offres Omra de toutes les agences agréées en France. Prix en temps réel, avis vérifiés, gratuit." />

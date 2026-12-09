@@ -11,7 +11,7 @@ export default function DixDerniersJoursRamadan() {
     },
     {
       q: "Quand sont exactement les 10 derniers jours du Ramadan 2027 ?",
-      a: "Le Ramadan 2027 devrait débuter autour du 18 février 2027. Les 10 derniers jours correspondraient donc approximativement au 10 au 19 mars 2027. La Nuit du Destin est traditionnellement cherchée dans les nuits impaires : 21, 23, 25, 27 et 29 du Ramadan — soit autour du 12, 14, 16, 18 et 20 mars 2027. Ces dates sont indicatives et peuvent varier d'un jour selon l'observation de la lune."
+      a: "Le Ramadan 2027 devrait débuter autour du 8 février 2027. Les 10 derniers jours correspondraient donc approximativement au 27 février au 8 mars 2027. La Nuit du Destin est traditionnellement cherchée dans les nuits impaires : 21, 23, 25, 27 et 29 du Ramadan — soit autour du 27 février, 1, 3, 5 et 7 mars 2027. Ces dates sont indicatives et peuvent varier d'un jour selon l'observation de la lune."
     },
     {
       q: "Combien coûte une Omra pendant les 10 derniers jours du Ramadan 2027 ?",
@@ -88,10 +88,10 @@ export default function DixDerniersJoursRamadan() {
           <h2 className="font-bold text-purple-900 dark:text-purple-100 mb-3">📅 Dates indicatives Ramadan 2027</h2>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-center">
             {[
-              { label: 'Début Ramadan', date: '~18 fév. 2026', color: 'purple' },
-              { label: 'Début 10 derniers jours', date: '~10 mars 2027', color: 'orange' },
-              { label: 'Laylat al-Qadr (27ème)', date: '~18 mars 2027', color: 'yellow' },
-              { label: 'Eid al-Fitr', date: '~20 mars 2027', color: 'green' },
+              { label: 'Début Ramadan', date: '~8 février 2027', color: 'purple' },
+              { label: 'Début 10 derniers jours', date: '~27 février 2027', color: 'orange' },
+              { label: 'Laylat al-Qadr (27ème)', date: '~6 mars 2027', color: 'yellow' },
+              { label: 'Eid al-Fitr', date: '~9 mars 2027', color: 'green' },
             ].map((item, i) => (
               <div key={i} className="bg-white dark:bg-gray-800 rounded-lg p-3">
                 <p className="text-xs text-muted-foreground mb-1">{item.label}</p>
@@ -138,11 +138,11 @@ export default function DixDerniersJoursRamadan() {
           <h2 className="text-2xl font-bold mb-4">Les nuits à ne pas manquer : Laylat al-Qadr</h2>
           <div className="space-y-3">
             {[
-              { nuit: '21ème nuit (~ 10 mars)', importance: 'Première nuit impaire des 10 derniers jours' },
-              { nuit: '23ème nuit (~ 12 mars)', importance: 'Nuit très recherchée par les pèlerins' },
-              { nuit: '25ème nuit (~ 14 mars)', importance: 'Nombreux savants la mentionnent' },
-              { nuit: '27ème nuit (~ 16 mars)', importance: 'La plus citée dans les textes islamiques ⭐', highlight: true },
-              { nuit: '29ème nuit (~ 18 mars)', importance: 'Dernière nuit impaire avant la fin du Ramadan' },
+              { nuit: '21ème nuit (~ 27 février)', importance: 'Première nuit impaire des 10 derniers jours' },
+              { nuit: '23ème nuit (~ 1 mars)', importance: 'Nuit très recherchée par les pèlerins' },
+              { nuit: '25ème nuit (~ 3 mars)', importance: 'Nombreux savants la mentionnent' },
+              { nuit: '27ème nuit (~ 5 mars)', importance: 'La plus citée dans les textes islamiques ⭐', highlight: true },
+              { nuit: '29ème nuit (~ 8 mars)', importance: 'Dernière nuit impaire avant la fin du Ramadan' },
             ].map((item, i) => (
               <div key={i} className={`flex gap-3 p-4 rounded-lg border ${item.highlight ? 'bg-yellow-50 dark:bg-yellow-950/20 border-yellow-300' : 'bg-muted/30'}`}>
                 <span className="text-2xl">{item.highlight ? '⭐' : '🌙'}</span>

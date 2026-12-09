@@ -33,9 +33,9 @@ const BOT_PATTERN = /googlebot|bingbot|yandexbot|duckduckbot|baiduspider|faceboo
 
 const PAGES: Record<string, PageMeta> = {
   "/": {
-    title: "Comparateur Omra & Hajj 2027 | Omra Ramadan — Omra Bons Plans",
-    description: "Comparez les meilleures offres Omra 2027 & Hajj 2027 depuis la France 🇫🇷. Omra Ramadan, 10 derniers jours du Ramadan, séjours tout compris. Prix mis à jour quotidiennement.",
-    keywords: "omra 2027, omra2027, hajj 2027, omra ramadan, 10 derniers jours ramadan, omra pas chère, séjour omra tout compris, agence omra France",
+    title: "Comparateur Omra 2027 : Comparez les Prix dès 999 € | Omra Bons Plans",
+    description: "Comparez les offres Omra des agences agréées en France, dès 999 € (chambre quadruple). Omra Ramadan 2027, séjours tout compris. Prix mis à jour chaque semaine.",
+    keywords: "comparateur omra, omra 2027, prix omra, omra pas chère, agence omra France, omra ramadan 2027",
     canonical: `${SITE}/`,
   },
   "/hajj": {
@@ -45,8 +45,8 @@ const PAGES: Record<string, PageMeta> = {
     canonical: `${SITE}/hajj`,
   },
   "/hajj-2027": {
-    title: "Hajj 2027 : Dates (26-31 mai), Prix et Meilleures Agences | Omra Bons Plans",
-    description: "Hajj 2027 : dates du 26 au 31 mai 2027 (Arafat 27 mai), prix 5 000€-15 000€+, inscription Nusuk et comparatif des meilleures agences agréées en France.",
+    title: "Hajj 2027 : Dates (14-19 mai), Prix et Meilleures Agences | Omra Bons Plans",
+    description: "Hajj 2027 : dates du 14 au 19 mai 2027 (Arafat 15 mai), prix 5 000€-15 000€+, inscription Nusuk et comparatif des meilleures agences agréées en France.",
     keywords: "hajj 2027, date hajj 2027, prix hajj 2027, inscription hajj 2027, agence hajj france",
     canonical: `${SITE}/hajj-2027`,
   },
@@ -56,9 +56,9 @@ const PAGES: Record<string, PageMeta> = {
     canonical: `${SITE}/hajj-2026`,
   },
   "/comparateur-omra-france": {
-    title: "Comparateur Omra France 2027 | Toutes les Agences Agréées",
-    description: "Le comparateur Omra n°1 en France 🇫🇷. Comparez plus de 20 agences agréées, prix mis à jour quotidiennement. Trouvez votre Omra 2027.",
-    keywords: "comparateur omra France, omra 2027, agences omra agréées",
+    title: "Omra Pas Chère 2027 : Comparez les Offres dès 999 € | Omra Bons Plans",
+    description: "Trouvez votre Omra pas chère dès 999 € (chambre quadruple). Comparez les offres des agences agréées en France, prix mis à jour chaque semaine.",
+    keywords: "omra pas chère, omra pas cher, omra 2027, agences omra agréées, comparateur omra france",
     canonical: `${SITE}/comparateur-omra-france`,
   },
   "/comparatif-agences": {
@@ -186,17 +186,17 @@ const PAGES: Record<string, PageMeta> = {
   },
   "/ramadan-hajj-dates": {
     title: "Dates Ramadan & Hajj 2027-2028 | Calendrier Islamique Officiel",
-    description: "Dates officielles du Ramadan 2027 (17 fév–18 mars) et du Hajj 2027 (26-31 mai). Calendrier islamique 2027-2028, Aïd al-Fitr et Aïd al-Adha.",
+    description: "Dates officielles du Ramadan 2027 (8 fév–8 mars) et du Hajj 2027 (14-19 mai). Calendrier islamique 2027-2028, Aïd al-Fitr et Aïd al-Adha.",
     canonical: `${SITE}/ramadan-hajj-dates`,
   },
   "/10-derniers-jours-ramadan": {
     title: "Omra des 10 Derniers Jours du Ramadan 2027 | Laylat al-Qadr à La Mecque",
-    description: "Offres Omra pour les 10 derniers jours du Ramadan 2027 (8-18 mars 2027) : Laylat al-Qadr, prière à La Mecque. Réservez tôt, places très limitées.",
+    description: "Offres Omra pour les 10 derniers jours du Ramadan 2027 (27 février au 8 mars 2027) : Laylat al-Qadr, prière à La Mecque. Réservez tôt, places très limitées.",
     canonical: `${SITE}/10-derniers-jours-ramadan`,
   },
   "/omra-ramadan-2027": {
     title: "Omra Ramadan 2027 | Meilleures Offres et Prix | Omra Bons Plans",
-    description: "Offres Omra Ramadan 2027 (17 fév–18 mars 2027) : prix, dates, hôtels. Vivez le Ramadan à La Mecque avec les meilleures agences agréées en France.",
+    description: "Offres Omra Ramadan 2027 (8 fév–9 mars 2027) : prix, dates, hôtels. Vivez le Ramadan à La Mecque avec les meilleures agences agréées en France.",
     keywords: "omra ramadan 2027, omra ramadan, prix omra ramadan 2027",
     canonical: `${SITE}/omra-ramadan-2027`,
   },
@@ -1199,7 +1199,7 @@ export async function renderSeo(request: Request, env: Env, next: () => Promise<
 <p>Consultez le calendrier islamique (Hijri) complet pour l'année 2027 / 1448-1449 AH. Dates du Ramadan, du Hajj, de l'Aïd al-Fitr et de l'Aïd al-Adha. Planifiez votre Omra en choisissant la période spirituelle la plus favorable.</p>
 <section>
   <h2>Dates islamiques importantes 2027</h2>
-  <p>Ramadan 2027 : du 17 février au 18 mars 2027. Aïd al-Fitr : 19 mars 2027. Hajj 2027 : du 26 au 31 mai 2027 (Arafat le 27 mai). Aïd al-Adha : 28 mai 2027. Le calendrier islamique est lunaire — chaque mois commence avec l'observation de la nouvelle lune.</p>
+  <p>Ramadan 2027 : du 8 février au 8 mars 2027. Aïd al-Fitr : 9 mars 2027. Hajj 2027 : du 14 au 19 mai 2027 (Arafat le 15 mai). Aïd al-Adha : 16 mai 2027. Le calendrier islamique est lunaire — chaque mois commence avec l'observation de la nouvelle lune.</p>
 </section>
 <nav>
   <ul>

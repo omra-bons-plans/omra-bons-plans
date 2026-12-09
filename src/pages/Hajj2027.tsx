@@ -12,7 +12,7 @@ import AlertCircle from 'lucide-react/dist/esm/icons/alert-circle';
 const faqItems = [
   {
     question: "Quelle est la date du Hajj 2027 ?",
-    answer: "Le Hajj 2027 aura lieu du 26 au 31 mai 2027 environ (8-13 Dhul Hijja 1448 AH, dates sujettes à confirmation lunaire). Le 9 Dhul Hijja (Jour d'Arafat) sera le 27 mai 2027, et l'Aïd al-Adha le 28 mai 2027. Les dates officielles sont annoncées par le Royaume d'Arabie Saoudite avant le mois de Dhul Hijja."
+    answer: "Le Hajj 2027 aura lieu du 14 au 19 mai 2027 environ (8-13 Dhul Hijja 1448 AH, dates sujettes à confirmation lunaire). Le 9 Dhul Hijja (Jour d'Arafat) sera le 15 mai 2027, et l'Aïd al-Adha le 16 mai 2027. Les dates officielles sont annoncées par le Royaume d'Arabie Saoudite avant le mois de Dhul Hijja."
   },
   {
     question: "Quel est le prix du Hajj 2027 ?",
@@ -54,11 +54,11 @@ export default function Hajj2027() {
     <ResponsiveLayout>
       <Helmet>
         <title>Hajj 2027 : Dates, Prix, Inscription et Guide Complet</title>
-        <meta name="description" content="Hajj 2027 : dates (26-31 mai 2027), prix (5 000€-15 000€+), inscription Nusuk, types Ifrad/Tamattu/Qiran. Guide et comparateur des meilleures agences françaises." />
+        <meta name="description" content="Hajj 2027 : dates (14-19 mai 2027), prix (5 000€-15 000€+), inscription Nusuk, types Ifrad/Tamattu/Qiran. Guide et comparateur des meilleures agences françaises." />
         <meta name="keywords" content="hajj 2027, date hajj 2027, prix hajj 2027, inscription hajj, agence hajj france, nusuk, types hajj" />
         <link rel="canonical" href="https://omrabonsplans.fr/hajj-2027" />
         <meta property="og:title" content="Hajj 2027 : Dates, Prix et Guide d'Inscription" />
-        <meta property="og:description" content="Tout ce qu'il faut savoir sur le Hajj 2027 : dates (26-31 mai), prix, types de Hajj, inscription Nusuk et meilleures agences." />
+        <meta property="og:description" content="Tout ce qu'il faut savoir sur le Hajj 2027 : dates (14-19 mai), prix, types de Hajj, inscription Nusuk et meilleures agences." />
         <meta property="og:url" content="https://omrabonsplans.fr/hajj-2027" />
         <meta property="og:type" content="article" />
         <meta name="robots" content="index, follow, max-image-preview:large" />
@@ -68,7 +68,7 @@ export default function Hajj2027() {
           "@context": "https://schema.org",
           "@type": "Article",
           "headline": "Hajj 2027 : Dates, Prix, Inscription et Guide Complet",
-          "description": "Hajj 2027 : dates (26-31 mai 2027), prix (5 000€-15 000€+), inscription Nusuk, types Ifrad/Tamattu/Qiran. Guide et comparateur des meilleures agences françaises.",
+          "description": "Hajj 2027 : dates (14-19 mai 2027), prix (5 000€-15 000€+), inscription Nusuk, types Ifrad/Tamattu/Qiran. Guide et comparateur des meilleures agences françaises.",
           "url": "https://omrabonsplans.fr/hajj-2027",
           "author": { "@type": "Person", "@id": "https://omrabonsplans.fr/about#farid", "name": "Farid d'Arabie", "jobTitle": "Expert en pèlerinage islamique" },
           "publisher": { "@type": "Organization", "name": "Omra Bons Plans", "url": "https://omrabonsplans.fr" },
@@ -93,7 +93,7 @@ export default function Hajj2027() {
               Hajj 2027 : Dates, Prix et Guide Complet d'Inscription
             </h1>
             <p className="text-lg text-muted-foreground leading-relaxed">
-              Le Hajj 2027 se tiendra du 26 au 31 mai 2027. Découvrez les dates officielles, le comparateur des prix par agence, les types de Hajj, et tout ce que vous devez savoir pour bien vous préparer au plus grand pèlerinage islamique.
+              Le Hajj 2027 se tiendra du 14 au 19 mai 2027. Découvrez les dates officielles, le comparateur des prix par agence, les types de Hajj, et tout ce que vous devez savoir pour bien vous préparer au plus grand pèlerinage islamique.
             </p>
             <div className="flex flex-wrap gap-2 mt-4">
               <Badge className="bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200">Obligatoire</Badge>
@@ -124,11 +124,11 @@ export default function Hajj2027() {
                   <div className="space-y-2">
                     <div>
                       <p className="font-semibold text-sm">Jour d'Arafat (Jour crucial)</p>
-                      <p className="text-base">≈ 27 mai 2027</p>
+                      <p className="text-base">≈ 15 mai 2027</p>
                     </div>
                     <div>
                       <p className="font-semibold text-sm">Eid al-Adha</p>
-                      <p className="text-base">≈ 28 mai 2027</p>
+                      <p className="text-base">≈ 16 mai 2027</p>
                     </div>
                   </div>
                 </div>
@@ -139,8 +139,8 @@ export default function Hajj2027() {
             <div className="space-y-3">
               {[
                 { jour: "Jour 1", date: "~26 mai", rite: "Ihram à Mina, intention de Hajj" },
-                { jour: "Jour 2", date: "~27 mai", rite: "Station à Arafat (Jour d'Arafat) - OBLIGATOIRE", highlight: true },
-                { jour: "Jour 3", date: "~28 mai", rite: "Muzdalifah, lapidation début, sacrifice (Eid)" },
+                { jour: "Jour 2", date: "~15 mai", rite: "Station à Arafat (Jour d'Arafat) - OBLIGATOIRE", highlight: true },
+                { jour: "Jour 3", date: "~16 mai", rite: "Muzdalifah, lapidation début, sacrifice (Eid)" },
                 { jour: "Jours 4-5", date: "~29-30 mai", rite: "Lapidation (Jamarat) les autres jours" },
                 { jour: "Jour 6", date: "~31 mai", rite: "Tawaf d'adieu (Al-Wada')" }
               ].map((item, i) => (

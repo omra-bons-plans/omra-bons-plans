@@ -80,7 +80,7 @@ export default function QuandPartirOmra() {
     <ResponsiveLayout>
       <Helmet>
         <title>Quand partir en Omra ? Meilleures Périodes & Prix 2027 | Omra Bons Plans</title>
-        <meta name="description" content="Meilleure période pour partir en Omra 2027 : Ramadan (17 fév–18 mars 2027), hiver, hors saison. Comparatif des prix par mois et conseils pour choisir la bonne date." />
+        <meta name="description" content="Meilleure période pour partir en Omra 2027 : Ramadan (8 fév–8 mars 2027), hiver, hors saison. Comparatif des prix par mois et conseils pour choisir la bonne date." />
         <meta name="keywords" content="quand partir en omra, meilleure période omra, omra ramadan 2027, omra hiver, prix omra saison, omra 2027" />
         <link rel="canonical" href="https://omrabonsplans.fr/quand-partir-omra" />
         <meta property="og:title" content="Quand partir en Omra ? Guide des Meilleures Périodes 2027" />

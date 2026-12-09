@@ -14,11 +14,11 @@ const faqs = [
   },
   {
     question: "Quand commence le Ramadan 2027 ?",
-    answer: "Le Ramadan 2027 devrait commencer vers le 18 février 2027 (sous réserve de l'observation de la lune). Il se terminerait aux alentours du 19-20 mars 2027, avec Aïd el-Fitr autour du 20 mars."
+    answer: "Le Ramadan 2027 devrait commencer vers le 8 février 2027 (sous réserve de l'observation de la lune). Il se terminerait aux alentours du 8 mars 2027, avec Aïd el-Fitr autour du 9 mars."
   },
   {
     question: "Quand sont les 10 derniers jours du Ramadan 2027 ?",
-    answer: "Les 10 derniers jours du Ramadan 2027 se situeraient du 10 au 19 mars 2027 environ. La nuit de Laylat al-Qadr (nuit du destin) se situe habituellement lors des nuits impaires : 21, 23, 25, 27 ou 29 du Ramadan."
+    answer: "Les 10 derniers jours du Ramadan 2027 se situeraient du 27 février au 8 mars 2027 environ. La nuit de Laylat al-Qadr (nuit du destin) se situe habituellement lors des nuits impaires : 21, 23, 25, 27 ou 29 du Ramadan."
   },
   {
     question: "Faut-il réserver longtemps à l'avance pour une Omra Ramadan ?",
@@ -128,10 +128,10 @@ export default function OmraRamadan() {
                 <div>
                   <h3 className="font-semibold text-lg mb-3">Calendrier Ramadan 2027</h3>
                   <ul className="space-y-2 text-muted-foreground">
-                    <li>🌙 <strong>Début du Ramadan :</strong> ~18 février 2027</li>
-                    <li>🕌 <strong>10 derniers jours :</strong> ~10 au 19 mars 2027</li>
+                    <li>🌙 <strong>Début du Ramadan :</strong> ~8 février 2027</li>
+                    <li>🕌 <strong>10 derniers jours :</strong> ~27 février au 8 mars 2027</li>
                     <li>⭐ <strong>Laylat al-Qadr :</strong> Nuits du 21, 23, 25, 27 ou 29</li>
-                    <li>🎉 <strong>Aïd el-Fitr :</strong> ~20 mars 2027</li>
+                    <li>🎉 <strong>Aïd el-Fitr :</strong> ~9 mars 2027</li>
                   </ul>
                   <p className="text-xs text-muted-foreground mt-3">* Dates sous réserve de l'observation de la lune</p>
                 </div>
@@ -238,7 +238,7 @@ export default function OmraRamadan() {
         <section className="mb-10">
           <h2 className="text-2xl font-bold mb-4">⭐ Omra pendant les 10 Derniers Jours du Ramadan 2027</h2>
           <p className="text-muted-foreground mb-4">
-            Les <strong>10 derniers jours du Ramadan 2027</strong> (environ du 10 au 19 mars 2027) représentent
+            Les <strong>10 derniers jours du Ramadan 2027</strong> (environ du 27 février au 8 mars 2027) représentent
             la période la plus intense et la plus recherchée de l'année pour l'Omra. Voici ce qu'il faut savoir :
           </p>
           <div className="space-y-4">

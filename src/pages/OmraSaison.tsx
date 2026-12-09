@@ -166,16 +166,16 @@ const saisonsData: Record<string, {
     prixMax: "3 500€",
     prixMinNum: 1500,
     prixMaxNum: 3500,
-    affluence: "Très élevée (Ramadan dès le 17 février)",
+    affluence: "Très élevée (Ramadan dès le 8 février)",
     avantages: [
-      "Le Ramadan 2027 commence le 17 février : Omra à forte valeur spirituelle",
+      "Le Ramadan 2027 commence le 8 février : Omra à forte valeur spirituelle",
       "Récompenses multipliées pendant le mois béni",
       "Ambiance unique autour de la Kaaba",
       "Nombreux groupes et formules spéciales Ramadan",
       "Climat encore doux (20–32°C) avant la chaleur du printemps",
     ],
     inconvenients: [
-      "Affluence très élevée, surtout dès le 17 février",
+      "Affluence très élevée, surtout dès le 8 février",
       "Prix nettement majorés pendant le Ramadan",
       "Hôtels proches du Haram complets plusieurs semaines à l'avance",
     ],
@@ -185,7 +185,7 @@ const saisonsData: Record<string, {
       "Comparez les formules « derniers jours » vs Ramadan complet",
       "Prévoyez plus de temps pour les déplacements autour du Haram",
     ],
-    description: "Février 2027 est marqué par le début du Ramadan le 17 février. La première quinzaine offre encore des prix raisonnables, puis les tarifs s'envolent avec le mois béni. C'est la période la plus prisée pour l'Omra à forte valeur spirituelle, mais aussi la plus chère et la plus fréquentée. Réservez très tôt.",
+    description: "Février 2027 est marqué par le début du Ramadan le 8 février. La première quinzaine offre encore des prix raisonnables, puis les tarifs s'envolent avec le mois béni. C'est la période la plus prisée pour l'Omra à forte valeur spirituelle, mais aussi la plus chère et la plus fréquentée. Réservez très tôt.",
     tendance: "Très croissante"
   },
   'mars-2027': {
@@ -199,27 +199,27 @@ const saisonsData: Record<string, {
     prixMax: "4 000€",
     prixMinNum: 1800,
     prixMaxNum: 4000,
-    affluence: "Maximale (10 derniers jours du Ramadan jusqu'au 18 mars)",
+    affluence: "Maximale (10 derniers jours du Ramadan jusqu'au 8 mars)",
     avantages: [
-      "Les 10 derniers jours du Ramadan (jusqu'au 18 mars) : Laylat al-Qadr",
+      "Les 10 derniers jours du Ramadan (jusqu'au 8 mars) : Laylat al-Qadr",
       "Sommet spirituel de l'année",
-      "Après le 18 mars : baisse rapide des prix",
+      "Après le 8 mars : baisse rapide des prix",
       "Climat printanier agréable en fin de mois",
       "I'tikaf possible pendant les derniers jours",
     ],
     inconvenients: [
-      "Affluence maximale jusqu'au 18 mars",
+      "Affluence maximale jusqu'au 8 mars",
       "Prix au plus haut sur la première quinzaine",
       "Fatigue accrue (jeûne + rites) pour les pèlerins",
     ],
     conseils: [
       "Pour Laylat al-Qadr, réservez 6 mois à l'avance",
-      "Partez après le 20 mars pour des prix redevenus normaux",
+      "Partez après le 8 mars pour des prix redevenus normaux",
       "Hydratez-vous et adaptez le rythme au jeûne",
       "Vérifiez les dates exactes du Ramadan selon l'observation lunaire",
     ],
-    description: "Mars 2027 correspond à la fin du Ramadan (jusqu'au 18 mars) puis au retour au calme. Les 10 derniers jours, qui incluent Laylat al-Qadr, sont le sommet spirituel de l'année mais aussi le pic de prix et d'affluence. Après le 18 mars, les tarifs redescendent rapidement : c'est une fenêtre intéressante pour une Omra plus abordable.",
-    tendance: "Décroissante après le 18 mars"
+    description: "Mars 2027 correspond à la fin du Ramadan (jusqu'au 8 mars) puis au retour au calme. Les 10 derniers jours, qui incluent Laylat al-Qadr, sont le sommet spirituel de l'année mais aussi le pic de prix et d'affluence. Après le 8 mars, les tarifs redescendent rapidement : c'est une fenêtre intéressante pour une Omra plus abordable.",
+    tendance: "Décroissante après le 8 mars"
   },
   'avril-2027': {
     nom: "Avril 2027",
