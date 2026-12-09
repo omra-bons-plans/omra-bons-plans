@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useLocation, useNavigate, Link } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { Card } from '@/components/ui/card';
+import Reveal from '@/components/ui/Reveal';
 
 // ⚡ LAZY LOAD: SEO components - not critical for initial render
 const DynamicSEO = lazy(() => import('@/components/SEO/DynamicSEO').then(m => ({ default: m.DynamicSEO })));
@@ -1105,14 +1106,14 @@ export default function ComparateurOmra() {
                 ? `grid grid-cols-1 gap-6 ${desktopViewMode === 'cards' ? 'md:grid-cols-2 lg:grid-cols-3' : 'md:hidden'}` 
                 : `hidden ${desktopViewMode === 'cards' ? 'md:grid md:grid-cols-2 lg:grid-cols-3' : ''} gap-6`
             }>
-              {paginatedOffers.map((offer) => {
+              {paginatedOffers.map((offer, idx) => {
                   const agencyLogo = getAgencyLogo(offer.agency_name);
                   const agencyInfo = getAgencyInfo(offer.agency_name);
               
               return (
+                <Reveal key={offer.id} delay={Math.min(idx * 60, 300)} className="h-full">
                 <Card 
-                  key={offer.id} 
-                  className="group overflow-hidden hover:shadow-2xl transition-all duration-500 md:hover:-translate-y-2 border-primary/10 bg-card/80 hover:border-primary/30 animate-fade-in relative"
+                  className="group overflow-hidden hover:shadow-2xl transition-all duration-500 md:hover:-translate-y-2 border-primary/10 bg-card/80 hover:border-primary/30 animate-fade-in relative h-full"
                 >
                   {/* Bouton Favoris en overlay - repositionné en haut à gauche */}
                   <div className="absolute top-3 left-3 z-20">
@@ -1380,6 +1381,7 @@ export default function ComparateurOmra() {
                     </Button>
                   </div>
                 </Card>
+                </Reveal>
                 );
               })}
             </div>

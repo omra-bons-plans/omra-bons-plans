@@ -178,6 +178,14 @@
     box-sizing: border-box;
   }
 
+  /* Smooth Scrolling : défilement fluide pour les ancres et window.scrollTo */
+  html {
+    scroll-behavior: smooth;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+  }
+
   body {
     @apply bg-background text-foreground font-sans antialiased;
     position: relative;
