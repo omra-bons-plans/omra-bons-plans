@@ -156,7 +156,7 @@ export default function ComparateurOmra() {
   // ⚡ PAGINATION: 8 mobile (less re-renders), 12 desktop
   const [currentPage, setCurrentPage] = useState(1);
   const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
-  const itemsPerPage = isMobile ? 8 : 12;
+  const itemsPerPage = 20;
 
   const [offers, setOffers] = useState<any[]>([]);
   const [allOffers, setAllOffers] = useState<any[]>([]);
