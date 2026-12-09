@@ -988,7 +988,7 @@ export default function ComparateurOmra() {
       </div>
 
       {/* Main Content Section - Offers List */}
-      <div className="bg-gradient-to-b from-muted/30 to-background py-6 sm:py-8">
+      <div id="liste-offres" className="bg-gradient-to-b from-muted/30 to-background py-6 sm:py-8 scroll-mt-20">
         <div className="container mx-auto px-3 sm:px-4">
           <div className="space-y-4">
 
@@ -1642,7 +1642,7 @@ export default function ComparateurOmra() {
             <OffersPagination
               currentPage={currentPage}
               totalPages={totalPages}
-              onPageChange={setCurrentPage}
+              onPageChange={(p) => { setCurrentPage(p); document.getElementById('liste-offres')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }}
               itemsPerPage={itemsPerPage}
               totalItems={offers.length}
             />

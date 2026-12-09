@@ -44,10 +44,10 @@ const Reveal = ({ children, className, delay = 0, direction = 'up' }: RevealProp
   }, []);
 
   const hiddenTransform = {
-    up: 'translate-y-6',
-    left: '-translate-x-6',
-    right: 'translate-x-6',
-    none: '',
+    up: 'translate-y-12 scale-95',
+    left: '-translate-x-12 scale-95',
+    right: 'translate-x-12 scale-95',
+    none: 'scale-95',
   }[direction];
 
   return (
@@ -55,7 +55,7 @@ const Reveal = ({ children, className, delay = 0, direction = 'up' }: RevealProp
       ref={ref}
       className={cn(
         'transition-all duration-700 ease-out will-change-transform',
-        visible ? 'opacity-100 translate-x-0 translate-y-0' : cn('opacity-0', hiddenTransform),
+        visible ? 'opacity-100 translate-x-0 translate-y-0 scale-100' : cn('opacity-0', hiddenTransform),
         className
       )}
       style={delay ? { transitionDelay: `${delay}ms` } : undefined}

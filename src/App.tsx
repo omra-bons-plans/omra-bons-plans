@@ -6,7 +6,7 @@ const Toaster = lazy(() => import("@/components/ui/toaster").then(m => ({ defaul
 const Sonner = lazy(() => import("@/components/ui/sonner").then(m => ({ default: m.Toaster })));
 import { TooltipProvider } from "@/components/ui/tooltip";
 // QueryClient moved to main.tsx for single instance
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { AdminProvider } from "@/contexts/AdminContext";
 import WhatsAppFAB from "@/components/WhatsAppFAB";
@@ -111,6 +111,16 @@ const PageLoader = () => (
 
 // ⚡ REMOVED: QueryClient is already created in main.tsx - no duplicate needed
 
+// Page transition : rejoue une animation d'entrée à chaque navigation (toutes les pages)
+const PageTransition = ({ children }: { children: React.ReactNode }) => {
+  const location = useLocation();
+  return (
+    <div key={location.pathname} className="page-enter">
+      {children}
+    </div>
+  );
+};
+
 const App = () => (
   <ErrorBoundary>
       <AuthProvider>
@@ -125,6 +135,7 @@ const App = () => (
               <ScrollToTop />
               <Suspense fallback={<PageLoader />}>
                 <CanonicalRedirect>
+                  <PageTransition>
                   <Routes>
                   {/* Sitemap dynamique - doit être avant les autres routes */}
                   <Route path="/sitemap.xml" element={<SitemapXml />} />
@@ -396,6 +407,7 @@ const App = () => (
                    {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
                    <Route path="*" element={<NotFound />} />
                    </Routes>
+                  </PageTransition>
                  </CanonicalRedirect>
                </Suspense>
                 <BackToTopButton />

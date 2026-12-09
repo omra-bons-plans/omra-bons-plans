@@ -186,6 +186,15 @@
     html { scroll-behavior: auto; }
   }
 
+  /* Page enter : animation d'entrée rejouée à chaque navigation (toutes les pages) */
+  @keyframes pageEnter {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .page-enter {
+    animation: pageEnter 0.45s ease-out both;
+  }
+
   body {
     @apply bg-background text-foreground font-sans antialiased;
     position: relative;
