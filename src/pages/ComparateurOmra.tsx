@@ -1,4 +1,4 @@
-import { useState, useEffect, lazy, Suspense, useMemo } from 'react';
+import { useState, useEffect, lazy, Suspense, useMemo, useRef } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useLocation, useNavigate, Link } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
@@ -153,10 +153,19 @@ export default function ComparateurOmra() {
   const [mobileViewMode, setMobileViewMode] = useState<'cards' | 'compact'>('compact');
   const [desktopViewMode, setDesktopViewMode] = useState<'cards' | 'list'>('list');
   
-  // ⚡ PAGINATION: 8 mobile (less re-renders), 12 desktop
+  // ⚡ PAGINATION: 20 offres par page (mobile et desktop)
   const [currentPage, setCurrentPage] = useState(1);
-  const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
   const itemsPerPage = 20;
+
+  // Cascade au changement de page : remonter en haut de la liste APRÈS le rendu
+  const isFirstRender = useRef(true);
+  useEffect(() => {
+    if (isFirstRender.current) {
+      isFirstRender.current = false;
+      return;
+    }
+    document.getElementById('liste-offres')?.scrollIntoView({ behavior: 'auto', block: 'start' });
+  }, [currentPage]);
 
   const [offers, setOffers] = useState<any[]>([]);
   const [allOffers, setAllOffers] = useState<any[]>([]);
@@ -1642,7 +1651,7 @@ export default function ComparateurOmra() {
             <OffersPagination
               currentPage={currentPage}
               totalPages={totalPages}
-              onPageChange={(p) => { setCurrentPage(p); document.getElementById('liste-offres')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }}
+              onPageChange={setCurrentPage}
               itemsPerPage={itemsPerPage}
               totalItems={offers.length}
             />
