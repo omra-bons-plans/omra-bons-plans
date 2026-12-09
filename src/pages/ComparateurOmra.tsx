@@ -1086,16 +1086,17 @@ export default function ComparateurOmra() {
 
             {/* Vue compacte (mobile uniquement) */}
             <div className={mobileViewMode === 'compact' ? 'md:hidden space-y-3' : 'hidden'}>
-              {paginatedOffers.map((offer) => {
+              {paginatedOffers.map((offer, idx) => {
                 const agencyLogo = getAgencyLogo(offer.agency_name);
                 const agencyInfo = getAgencyInfo(offer.agency_name);
                 return (
-                  <CompactOfferCard
-                    key={offer.id}
-                    offer={offer}
-                    agencyLogo={agencyLogo}
-                    agencyInfo={agencyInfo}
-                  />
+                  <Reveal key={offer.id} delay={Math.min(idx * 60, 240)}>
+                    <CompactOfferCard
+                      offer={offer}
+                      agencyLogo={agencyLogo}
+                      agencyInfo={agencyInfo}
+                    />
+                  </Reveal>
                 );
               })}
             </div>
