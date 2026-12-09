@@ -681,7 +681,7 @@ export default function ComparateurOmra() {
       <div 
         className="hero-container relative flex items-center justify-center"
         style={{ 
-          height: 'clamp(400px, 100svh, 900px)',
+          height: 'clamp(400px, 52svh, 540px)',
           marginTop: 0,
           contain: 'layout style paint'
         }}
