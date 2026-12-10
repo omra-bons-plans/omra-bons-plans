@@ -13,6 +13,9 @@ import type { Context } from "netlify:edge";
 
 const SITE = "https://omrabonsplans.fr";
 
+// Articles de blog déplacés à la racine /blog/[slug] (URL canonique sans catégorie)
+const TOP_LEVEL_BLOG_SLUGS = new Set(["omra-hajj-sans-voile-soeurs"]);
+
 const STATIC_URLS: Array<{ loc: string; changefreq: string; priority: string; lastmod?: string }> = [
   { loc: `${SITE}/`, changefreq: "daily", priority: "1.00", lastmod: "2026-09-01" },
   { loc: `${SITE}/bons-plans`, changefreq: "daily", priority: "0.80", lastmod: "2026-09-01" },
@@ -108,7 +111,7 @@ const STATIC_URLS: Array<{ loc: string; changefreq: string; priority: string; la
   { loc: `${SITE}/discussions`, changefreq: "daily", priority: "0.60" },
   { loc: `${SITE}/category/sejours`, changefreq: "daily", priority: "0.90" },
   { loc: `${SITE}/category/vols`, changefreq: "daily", priority: "0.90" },
-  { loc: `${SITE}/category/hebergement`, changefreq: "weekly", priority: "0.80" },
+  { loc: `${SITE}/category/hebergements`, changefreq: "weekly", priority: "0.80" },
   { loc: `${SITE}/category/guides`, changefreq: "weekly", priority: "0.80" },
   { loc: `${SITE}/category/chauffeurs`, changefreq: "weekly", priority: "0.80" },
   { loc: `${SITE}/category/babysitting`, changefreq: "weekly", priority: "0.70" },
@@ -240,7 +243,11 @@ export default async function handler(req: Request, _context: Context) {
             .replace(/[^a-z0-9-]/g, '-')
             .replace(/-+/g, '-')
             .replace(/^-|-$/g, '');
-          const loc = `${SITE}/blog/${post.category}/${normalizedSlug}`;
+          const loc = TOP_LEVEL_BLOG_SLUGS.has(normalizedSlug)
+            ? `${SITE}/blog/${normalizedSlug}`
+            : post.category
+              ? `${SITE}/blog/${post.category}/${normalizedSlug}`
+              : `${SITE}/blog/${normalizedSlug}`;
           return urlEntry(loc, lastmod, "monthly", "0.70");
         });
       }

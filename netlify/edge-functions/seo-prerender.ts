@@ -153,10 +153,10 @@ const PAGES: Record<string, PageMeta> = {
     description: "Comparez les vols pour l'Omra et le Hajj au départ de France. Vols directs et avec escale vers Djeddah et Médine.",
     canonical: `${SITE}/category/vols`,
   },
-  "/category/hebergement": {
+  "/category/hebergements": {
     title: "Annonces Hébergements à La Mecque & Médine | Omra Bons Plans",
     description: "Hôtels et appartements pour votre Omra à La Mecque et Médine. Annonces triées par distance au Haram et note des pèlerins.",
-    canonical: `${SITE}/category/hebergement`,
+    canonical: `${SITE}/category/hebergements`,
   },
   "/category/guides": {
     title: "Guides Francophones Omra & Hajj | Omra Bons Plans",
@@ -1144,7 +1144,7 @@ export default async (request: Request, context: Context) => {
     <li><a href="${SITE}/comparateur-omra-france">Comparer les forfaits Omra</a></li>
   </ul>
 </nav>`;
-    } else if (pathname === "/category/hebergement") {
+    } else if (pathname === "/category/hebergements") {
       botBodyHtml = `
 <h1>Hébergements Omra à La Mecque &amp; Médine — Hôtels et Appartements</h1>
 <p>Trouvez votre hébergement pour l'Omra à La Mecque (près du Masjid al-Haram) et à Médine (près du Masjid Nabawi). Hôtels 1★ à 5★ de moins de 100m à plus de 5km du Haram. Comparez distance, prix et avis pèlerins.</p>

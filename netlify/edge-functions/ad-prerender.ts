@@ -27,8 +27,8 @@ const CATEGORY_LABELS: Record<string, string> = {
 
 const CATEGORY_PATHS: Record<string, string> = {
   sejours: "/category/sejours",
-  hebergement: "/category/hebergement",
-  hebergements: "/category/hebergement",
+  hebergement: "/category/hebergements",
+  hebergements: "/category/hebergements",
   vols: "/category/vols",
   guides: "/category/guides",
   chauffeurs: "/category/chauffeurs",
