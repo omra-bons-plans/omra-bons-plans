@@ -154,10 +154,10 @@ const PAGES: Record<string, PageMeta> = {
     description: "Comparez les vols pour l'Omra et le Hajj au départ de France. Vols directs et avec escale vers Djeddah et Médine.",
     canonical: `${SITE}/category/vols`,
   },
-  "/category/hebergement": {
+  "/category/hebergements": {
     title: "Annonces Hébergements à La Mecque & Médine | Omra Bons Plans",
     description: "Hôtels et appartements pour votre Omra à La Mecque et Médine. Annonces triées par distance au Haram et note des pèlerins.",
-    canonical: `${SITE}/category/hebergement`,
+    canonical: `${SITE}/category/hebergements`,
   },
   "/category/guides": {
     title: "Guides Francophones Omra & Hajj | Omra Bons Plans",
@@ -1091,6 +1091,10 @@ export async function renderSeo(request: Request, env: Env, next: () => Promise<
 <h1>Annonces Séjours Omra &amp; Hajj 2027 — Toutes les Offres</h1>
 <p>Comparez toutes les offres de séjours Omra et Hajj 2027 tout compris depuis la France. Filtrez par dates, prix, standing hôtel, distance au Haram et avis clients. Toutes les agences référencées sont agréées ATOUT FRANCE.</p>
 <section>
+  <h2>Types de séjours Omra proposés</h2>
+  <p>Omra économique hors Ramadan (850€ à 1 800€), Omra Ramadan 2027 (1 800€ à 3 500€), les 10 derniers jours du Ramadan (3 000€ à 5 000€), Omra tout compris en hôtel 4-5★ et Hajj 2027 (5 000€ à 15 000€+). Chaque annonce précise la compagnie aérienne, les hôtels à La Mecque et Médine, les dates exactes du séjour et le prix minimum en chambre quadruple.</p>
+</section>
+<section>
   <h2>Trouver votre séjour Omra tout compris</h2>
   <p>Nos annonces couvrent tous les types de séjours : Omra hors Ramadan (850€–1 800€), Omra Ramadan 2027 (1 800€–3 500€), 10 derniers jours du Ramadan (3 000€–5 000€), Hajj 2027 (5 000€–15 000€+). Comparez et réservez en toute sécurité via les agences agréées.</p>
 </section>
@@ -1107,6 +1111,10 @@ export async function renderSeo(request: Request, env: Env, next: () => Promise<
 <h1>Services de Garde d'Enfants (Babysitting) pour votre Omra à La Mecque</h1>
 <p>Trouvez un service de babysitting fiable pour votre Omra à La Mecque et Médine. Des baby-sitters francophones vérifiés, expérimentés avec les enfants de pèlerins, disponibles sur réservation pour vous permettre de vous concentrer pleinement sur votre pèlerinage.</p>
 <section>
+  <h2>Comment réserver un baby-sitter pour votre Omra</h2>
+  <p>Indiquez vos dates de séjour, l'âge de vos enfants et votre hôtel à La Mecque ou Médine. Les baby-sitters interviennent à l'hôtel ou à proximité immédiate du Haram, pour quelques heures (pendant le Tawaf ou le Sa'i) ou la journée. Tarifs à partir de 10€/heure. Réservez à l'avance pendant le Ramadan, la demande est forte.</p>
+</section>
+<section>
   <h2>Pourquoi ce service est-il utile ?</h2>
   <p>Pendant l'Omra, certains rites nécessitent une concentration totale (Tawaf, Sa'i, prières). Confier vos enfants à un baby-sitter de confiance vous permet de vous recueillir sereinement. Ce service s'adresse particulièrement aux familles avec de jeunes enfants de moins de 6 ans.</p>
 </section>
@@ -1122,6 +1130,10 @@ export async function renderSeo(request: Request, env: Env, next: () => Promise<
 <h1>Vols pour l'Omra &amp; le Hajj depuis la France — Comparez les Prix</h1>
 <p>Comparez les vols pour l'Omra et le Hajj depuis les aéroports français vers Djeddah et Médine. Vols directs et avec escale, compagnies régulières et charters saisonniers.</p>
 <section>
+  <h2>Conseils pour réserver votre vol Omra</h2>
+  <p>Réservez 3 à 6 mois à l'avance pour les meilleurs tarifs, surtout pour le Ramadan et décembre. Comparez les aéroports de départ : Paris CDG propose le plus de vols directs, mais Lyon, Marseille ou Nice peuvent être moins chers avec escale. Vérifiez la franchise bagage (23 kg en soute standard) et prévoyez une marge pour l'ihram et les effets personnels.</p>
+</section>
+<section>
   <h2>Compagnies aériennes Omra depuis la France</h2>
   <p>Air France, Saudi Arabian Airlines (Saudia), Flynas, Air Arabia, Transavia, Turkish Airlines, Royal Air Maroc. Vols directs depuis Paris CDG vers Djeddah (6h30) et Médine (7h). Autres départs : Lyon, Marseille, Toulouse, Nice, Bordeaux, Strasbourg, Lille.</p>
 </section>
@@ -1133,10 +1145,14 @@ export async function renderSeo(request: Request, env: Env, next: () => Promise<
     <li><a href="${SITE}/comparateur-omra-france">Comparer les forfaits Omra</a></li>
   </ul>
 </nav>`;
-    } else if (pathname === "/category/hebergement") {
+    } else if (pathname === "/category/hebergements") {
       botBodyHtml = `
 <h1>Hébergements Omra à La Mecque &amp; Médine — Hôtels et Appartements</h1>
 <p>Trouvez votre hébergement pour l'Omra à La Mecque (près du Masjid al-Haram) et à Médine (près du Masjid Nabawi). Hôtels 1★ à 5★ de moins de 100m à plus de 5km du Haram. Comparez distance, prix et avis pèlerins.</p>
+<section>
+  <h2>Quartiers recommandés à La Mecque et Médine</h2>
+  <p>À La Mecque, privilégiez les quartiers Ajyad, Al-Haram et Kudai (accès direct au Haram) pour éviter les navettes. À Médine, la zone centrale autour du Masjid Nabawi (quartier Markaziyah) offre les hôtels les plus proches. Comptez 100€ à 800€/nuit selon le standing et la distance. Les hôtels avec navette gratuite sont un bon compromis pour réduire le budget.</p>
+</section>
 <nav>
   <ul>
     <li><a href="${SITE}/les-hotels">Guide complet des hôtels Omra</a></li>
@@ -1148,6 +1164,10 @@ export async function renderSeo(request: Request, env: Env, next: () => Promise<
       botBodyHtml = `
 <h1>Guides Francophones pour l'Omra &amp; le Hajj — Trouvez votre Accompagnateur</h1>
 <p>Trouvez un guide francophone expérimenté pour vous accompagner pendant votre Omra ou Hajj à La Mecque et Médine. Nos guides certifiés connaissent parfaitement les rites, les lieux saints et peuvent vous accompagner en arabe et en français.</p>
+<section>
+  <h2>Comment choisir votre guide Omra</h2>
+  <p>Vérifiez l'expérience du guide (nombre de pèlerins accompagnés, années à La Mecque), sa maîtrise du français et de l'arabe, et sa connaissance des rites selon votre école juridique. Un bon guide explique chaque étape (Ihram, Tawaf, Sa'i) et répond à vos questions pendant tout le séjour. Pour un Hajj, privilégiez un guide ayant déjà encadré plusieurs groupes.</p>
+</section>
 <nav>
   <ul>
     <li><a href="${SITE}/rites-omra">Guide des rites de l'Omra</a></li>
@@ -1159,6 +1179,10 @@ export async function renderSeo(request: Request, env: Env, next: () => Promise<
       botBodyHtml = `
 <h1>Chauffeurs &amp; Transport pour l'Omra entre La Mecque et Médine</h1>
 <p>Réservez un chauffeur privé francophone agréé pour vos transferts entre La Mecque et Médine pendant votre Omra. Transport confortable, disponible 24h/24, tarifs transparents. Distance La Mecque–Médine : environ 430 km (4h30 de route).</p>
+<section>
+  <h2>Tarifs et réservation d'un transfert Omra</h2>
+  <p>Transfert La Mecque–Médine en berline : 150€ à 250€ selon l'horaire et le véhicule. En van 7 places (idéal en famille ou en groupe) : 200€ à 350€. Le train Haramain (1h45) reste une alternative économique dès 40€/personne. Réservez à l'avance pendant le Ramadan et le Hajj, les chauffeurs sont très demandés.</p>
+</section>
 <nav>
   <ul>
     <li><a href="${SITE}/omra-famille">Omra en famille</a></li>
@@ -1231,6 +1255,10 @@ export async function renderSeo(request: Request, env: Env, next: () => Promise<
       botBodyHtml = `
 <h1>Blog Omra &amp; Hajj — Guides Pratiques et Conseils de Pèlerins</h1>
 <p>Le blog d'Omra Bons Plans propose des guides pratiques complets sur l'Omra et le Hajj : préparation spirituelle, rites, visa, bagages, hôtels, budgets. Rédigés par Farid d'Arabie (10+ ans à La Mecque, 5 000+ pèlerins accompagnés).</p>
+<section>
+  <h2>Thèmes abordés sur le blog</h2>
+  <p>Préparation spirituelle de l'Omra, les rites expliqués étape par étape (Ihram, Tawaf, Sa'i), le visa et les démarches administratives, le choix de l'agence et des hôtels, les budgets réels selon la saison, et des guides pour les cas particuliers (femmes seules, familles, seniors, Omra sans agence). De nouveaux articles sont publiés régulièrement pour vous aider à préparer votre pèlerinage en toute sérénité.</p>
+</section>
 <nav>
   <ul>
     <li><a href="${SITE}/blog/general">Tous les articles du blog</a></li>
@@ -1258,6 +1286,10 @@ export async function renderSeo(request: Request, env: Env, next: () => Promise<
 <section>
   <h2>Sourates les plus lues</h2>
   <p>Al-Fatiha (L'Ouverture, 7 versets), Al-Baqarah (La Vache, 286 versets), Al-Imran (La Famille d'Imran, 200 versets), Ya-Sin (Yâ-Sîn, 83 versets), Ar-Rahman (Le Tout Miséricordieux, 78 versets), Al-Mulk (La Royauté, 30 versets), Al-Kahf (La Caverne, 110 versets).</p>
+</section>
+<section>
+  <h2>Comment lire et écouter le Coran</h2>
+  <p>Chaque sourate est disponible en arabe (texte authentique) avec la traduction française de Mohammed Hamidullah en regard, verset par verset. Vous pouvez naviguer par sourate ou par juz'. Idéal pour réviser pendant votre Omra, préparer vos prières ou simplement méditer. Les 114 sourates sont accessibles gratuitement, sans inscription.</p>
 </section>
 <nav>
   <ul>
