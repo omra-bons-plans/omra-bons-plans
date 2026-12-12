@@ -8,7 +8,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/contexts/AuthContext';
 import { Badge } from '@/components/ui/badge';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 
 /**
  * Bottom Navigation Mobile-First - Option 2: Focus Services
@@ -20,6 +20,7 @@ export const MobileBottomNav = () => {
   const location = useLocation();
   const { user } = useAuth();
   const currentPath = location.pathname;
+  const navRef = useRef<HTMLElement>(null);
   
   // Compteur de favoris (localStorage)
   const [favoritesCount, setFavoritesCount] = useState(0);
@@ -39,6 +40,27 @@ export const MobileBottomNav = () => {
     return () => {
       window.removeEventListener('storage', updateFavoritesCount);
       window.removeEventListener('favorites-updated', updateFavoritesCount);
+    };
+  }, []);
+
+  // Garde la barre collée au bas du viewport VISUEL : quand la barre d'adresse/URL
+  // du navigateur se replie au scroll, le viewport redimensionne et la barre
+  // "rebondissait". On la recale en temps réel pour qu'elle reste fixe.
+  useEffect(() => {
+    const vv = window.visualViewport;
+    if (!vv) return;
+    const adjust = () => {
+      if (navRef.current) {
+        const gap = window.innerHeight - (vv.offsetTop + vv.height);
+        navRef.current.style.bottom = `${Math.max(0, gap)}px`;
+      }
+    };
+    vv.addEventListener('resize', adjust);
+    vv.addEventListener('scroll', adjust);
+    adjust();
+    return () => {
+      vv.removeEventListener('resize', adjust);
+      vv.removeEventListener('scroll', adjust);
     };
   }, []);
 
@@ -80,7 +102,7 @@ export const MobileBottomNav = () => {
   ];
 
   return (
-    <nav className="md:hidden !fixed !bottom-0 left-0 right-0 z-[100] bg-background border-t border-border/20 px-2 pt-2 shadow-lg" style={{ position: 'fixed', bottom: 0, paddingBottom: 'max(env(safe-area-inset-bottom), 16px)' }}>
+    <nav ref={navRef} className="md:hidden !fixed left-0 right-0 z-[100] bg-background border-t border-border/20 px-2 pt-2 shadow-lg" style={{ position: 'fixed', bottom: 0, paddingBottom: 'max(env(safe-area-inset-bottom), 16px)' }}>
       <div className="flex items-center justify-around max-w-md mx-auto">
         {navItems.map((item) => {
           const isExternal = 'external' in item && item.external;
