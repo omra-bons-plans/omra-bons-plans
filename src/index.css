@@ -186,10 +186,12 @@
     html { scroll-behavior: auto; }
   }
 
-  /* Page enter : animation d'entrée rejouée à chaque navigation (toutes les pages) */
+  /* Page enter : animation d'entrée rejouée à chaque navigation (toutes les pages)
+     NB : PAS de `transform` ici — un transform résiduel (même `translateY(0)`)
+     crée un containing block et casse le position:fixed de la barre de nav mobile. */
   @keyframes pageEnter {
-    from { opacity: 0; transform: translateY(18px); }
-    to { opacity: 1; transform: translateY(0); }
+    from { opacity: 0; }
+    to { opacity: 1; }
   }
   .page-enter {
     animation: pageEnter 0.45s ease-out both;
