@@ -80,7 +80,7 @@ export const MobileBottomNav = () => {
   ];
 
   return (
-    <nav className="md:hidden !fixed !bottom-0 left-0 right-0 z-[100] bg-background/95 backdrop-blur-md border-t border-border/20 px-2 py-2 shadow-lg" style={{ position: 'fixed', bottom: 0 }}>
+    <nav className="md:hidden !fixed !bottom-0 left-0 right-0 z-[100] bg-background border-t border-border/20 px-2 pt-2 shadow-lg" style={{ position: 'fixed', bottom: 0, paddingBottom: 'calc(env(safe-area-inset-bottom) + 8px)' }}>
       <div className="flex items-center justify-around max-w-md mx-auto">
         {navItems.map((item) => {
           const isExternal = 'external' in item && item.external;
