@@ -63,7 +63,14 @@ export async function renderBlog(req: Request, env: Env): Promise<Response | nul
       post.excerpt || post.content?.substring(0, 160) || ""
     );
     const title = escHtml(post.title);
-    const canonicalUrl = `https://omrabonsplans.fr/blog/${category}/${slug}`;
+    // Canonical = catégorie RÉELLE du post (post.category), JAMAIS la catégorie
+    // demandée dans l'URL. Sinon /blog/spiritualite/x, /blog/foo/x, etc. renvoient
+    // chacun un canonical auto-référent + "index" → doublons (Google classe ces
+    // URL en "page en double" ou "explorée non indexée"). Le fetch ne filtre pas
+    // par catégorie (slug seul), donc toute catégorie arbitraire matche le slug.
+    const canonicalUrl = post.category
+      ? `https://omrabonsplans.fr/blog/${post.category}/${slug}`
+      : `https://omrabonsplans.fr/blog/${slug}`;
 
     const schema = JSON.stringify({
       "@context": "https://schema.org",
