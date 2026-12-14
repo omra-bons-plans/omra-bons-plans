@@ -13,8 +13,11 @@ import type { PagesFunctionContext } from "./_shared/types";
 
 const SITE = "https://omrabonsplans.fr";
 
-// Articles de blog déplacés à la racine /blog/[slug] (URL canonique sans catégorie)
-const TOP_LEVEL_BLOG_SLUGS = new Set(["omra-hajj-sans-voile-soeurs"]);
+// Articles de blog déplacés à la racine /blog/[slug] (URL canonique sans catégorie).
+// ⚠️ N'ajouter ici QUE les articles dont `category` est NULL en base. Un slug présent ici
+// alors que son `category` vaut « general » fait générer un /blog/[slug] qui renvoie 404
+// (l'article vit à /blog/general/[slug]) → il sort du sitemap et Google le signale en 404.
+const TOP_LEVEL_BLOG_SLUGS = new Set<string>([]);
 
 const STATIC_URLS: Array<{ loc: string; changefreq: string; priority: string; lastmod?: string }> = [
   { loc: `${SITE}/`, changefreq: "daily", priority: "1.00", lastmod: "2026-09-01" },
